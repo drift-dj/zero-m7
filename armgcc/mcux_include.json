@@ -1,0 +1,29 @@
+{
+  "version": 7,
+  "cmakeMinimumRequired": {
+    "major": 3
+  },
+  "configurePresets": [
+    {
+      "name": "debug-env",
+      "displayName": "debug-env",
+      "hidden": true,
+      "environment": {
+        "ARMGCC_DIR": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/macos-arm/tools",
+        "SdkRootDirPath": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7/imx8_m7_sdk",
+        "POSTPROCESS_UTILITY": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/macos-arm/mcux-fixelf/mcux-fixelf"
+      }
+    },
+    {
+      "name": "release-env",
+      "displayName": "release-env",
+      "hidden": true,
+      "environment": {
+        "ARMGCC_DIR": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/macos-arm/tools",
+        "SdkRootDirPath": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7/imx8_m7_sdk",
+        "POSTPROCESS_UTILITY": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/macos-arm/mcux-fixelf/mcux-fixelf"
+      }
+    }
+  ],
+  "buildPresets": []
+}

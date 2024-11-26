@@ -42,6 +42,8 @@
 *.idb
 *.pdb
 
+*armgcc/debug/*
+
 # Kernel Module Compile Results
 *.mod*
 *.cmd
