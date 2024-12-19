@@ -2,75 +2,76 @@
 SET(CMAKE_SYSTEM_NAME Generic)
 CMAKE_MINIMUM_REQUIRED (VERSION 3.10.0)
 
-# THE VERSION NUMBER
-SET (MCUXPRESSO_CMAKE_FORMAT_MAJOR_VERSION 2)
-SET (MCUXPRESSO_CMAKE_FORMAT_MINOR_VERSION 0)
-
-include(ide_overrides.cmake OPTIONAL)
-
-if(CMAKE_SCRIPT_MODE_FILE)
-  message("${MCUXPRESSO_CMAKE_FORMAT_MAJOR_VERSION}")
-  return()
-endif()
-
-
 # ENABLE ASM
 ENABLE_LANGUAGE(ASM)
-
-SET(CMAKE_STATIC_LIBRARY_PREFIX)
-SET(CMAKE_STATIC_LIBRARY_SUFFIX)
-
-SET(CMAKE_EXECUTABLE_LIBRARY_PREFIX)
-SET(CMAKE_EXECUTABLE_LIBRARY_SUFFIX)
 
 # CURRENT DIRECTORY
 SET(ProjDirPath ${CMAKE_CURRENT_SOURCE_DIR})
 
-if (DEFINED ENV{SdkRootDirPath})
-    SET(SdkRootDirPath "$ENV{SdkRootDirPath}")
-else()
-    SET(SdkRootDirPath "${ProjDirPath}/../../../../../..")
-endif()
 
 SET(EXECUTABLE_OUTPUT_PATH ${ProjDirPath}/${CMAKE_BUILD_TYPE})
 SET(LIBRARY_OUTPUT_PATH ${ProjDirPath}/${CMAKE_BUILD_TYPE})
 
-
-project(igpio_led_output)
-
+project(zero-m7)
 set(MCUX_BUILD_TYPES debug release)
-
 set(MCUX_SDK_PROJECT_NAME zero-m7.elf)
 
-if (NOT DEFINED SdkRootDirPath)
-    SET(SdkRootDirPath ${SdkRootDirPath})
-endif()
 
 include(${ProjDirPath}/flags.cmake)
-
 include(${ProjDirPath}/config.cmake)
 
 add_executable(${MCUX_SDK_PROJECT_NAME} 
-"${ProjDirPath}/../src/main.c"
-"${ProjDirPath}/../src/pin_mux.c"
-"${ProjDirPath}/../src/pin_mux.h"
-"${SdkRootDirPath}/core/boards/evkmimx8mn/board.c"
-"${SdkRootDirPath}/core/boards/evkmimx8mn/board.h"
-"${SdkRootDirPath}/core/boards/evkmimx8mn/clock_config.c"
-"${SdkRootDirPath}/core/boards/evkmimx8mn/clock_config.h"
-"${SdkRootDirPath}/core/devices/MIMX8MN5/drivers/fsl_iomuxc.h"
-"${ProjDirPath}/../src/empty_rsc_table.c"
+    "${ProjDirPath}/../src/main.c"
+    "${ProjDirPath}/../src/pin_mux.c"
+    "${ProjDirPath}/../src/pin_mux.h"
+    "${ProjDirPath}/../src/display/display.c"
+    "${ProjDirPath}/../src/display/ssd1322/ssd1322.c"
+    "${ProjDirPath}/../src/hmi/hmi.c"
+    "${ProjDirPath}/../src/hmi/hmi_state_enco.c"
+    "${ProjDirPath}/../src/hmi/hmi_state_pb.c"
+    "${ProjDirPath}/../src/hmi/hmi_state_pot.c"
+    "${ProjDirPath}/../src/remoteproc/rsc_table.c"
+
+    "${SdkRootDirPath}/core/boards/evkmimx8mn/board.c"
+    "${SdkRootDirPath}/core/boards/evkmimx8mn/board.h"
+    "${SdkRootDirPath}/core/boards/evkmimx8mn/clock_config.c"
+    "${SdkRootDirPath}/core/boards/evkmimx8mn/clock_config.h"
+    "${SdkRootDirPath}/core/devices/MIMX8MN5/drivers/fsl_iomuxc.h"
+    "${SdkRootDirPath}/core/drivers/ecspi/fsl_ecspi.c"
+    "${SdkRootDirPath}/core/drivers/mu/fsl_mu.c"
+
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/common/llist.c"
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/rpmsg_lite/rpmsg_lite.c"
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/rpmsg_lite/rpmsg_ns.c"
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/virtio/virtqueue.c"
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/rpmsg_lite/porting/environment/rpmsg_env_bm.c"
+    "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/rpmsg_lite/porting/platform/imx8mn_m7/rpmsg_platform.c"
 )
 
 target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE
     ${ProjDirPath}/../src
+    ${ProjDirPath}/../src/display
+    ${ProjDirPath}/../src/display/ssd1322
+    # ${ProjDirPath}/../src/gpio
+    ${ProjDirPath}/../src/hmi
+    ${ProjDirPath}/../src/remoteproc
+
+    ${SdkRootDirPath}/core/drivers/ecspi
+    ${SdkRootDirPath}/core/drivers/mu
     ${SdkRootDirPath}/core/boards/evkmimx8mn
     ${SdkRootDirPath}/core/devices/MIMX8MN5/drivers
+    ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include
+    ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include/environment/bm
+    ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include/platform/imx8mn_m7
 )
-
 
 include(${SdkRootDirPath}/core/devices/MIMX8MN5/all_lib_device.cmake)
 
+target_compile_definitions(
+    ${MCUX_SDK_PROJECT_NAME}
+    PUBLIC
+    DISPLAY_SSD1322
+)
 IF(NOT DEFINED TARGET_LINK_SYSTEM_LIBRARIES)  
     SET(TARGET_LINK_SYSTEM_LIBRARIES "-lm -lc -lgcc -lnosys")  
 ENDIF()  

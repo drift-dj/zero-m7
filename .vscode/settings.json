@@ -5,5 +5,22 @@
   "cmake.useCMakePresets": "always",
   "cmake.buildTask": true,
   "cmake.sourceDirectory": "${workspaceFolder}/armgcc",
-  "git.ignoreLimitWarning": true
+  "git.ignoreLimitWarning": true,
+  "files.associations": {
+    "board.h": "c",
+    "pin_mux.h": "c",
+    "rsc_table.h": "c",
+    "gpio_type.h": "c",
+    "fsl_gpio.h": "c",
+    "fsl_debug_console.h": "c",
+    "ssd1322.h": "c",
+    "display_type.h": "c",
+    "stdlib.h": "c",
+    "string.h": "c",
+    "fsl_iomuxc.h": "c",
+    "fsl_common.h": "c",
+    "hmi_shared_state_model.h": "c",
+    "stdbool.h": "c",
+    "clock_config.h": "c"
+  }
 }

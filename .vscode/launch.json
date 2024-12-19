@@ -21,6 +21,23 @@
       ],
     
       "showDevDebugOutput": "none"
-    }
+    },
+    {
+      "name": "Push Binaries",
+      "type": "lldb",
+      "request": "custom",
+      "targetCreateCommands": [
+          "platform select remote-linux",
+          // "log enable gdb-remote all",
+          "settings set platform.module-cache-directory /Users/jaredwheeler/Documents/Drift/dev/zero-m7/lldb-cache",
+          "platform connect serial:///dev/cu.usbmodemd0053",
+          "platform put-file armgcc/debug/zero-m7.bin /usr/lib/firmware/zero-m7.bin",
+          "platform put-file armgcc/debug/zero-m7.elf /usr/lib/firmware/zero-m7.elf",
+          "platform put-file m7_reset.sh /root/m7_reset.sh",
+          // "target create /usr/bin/zerod",
+          "platform shell /root/term-lldb-delay-invoke.sh"
+      ],
+      "processCreateCommands": ["quit"]
+  },
   ]
 }
