@@ -45,6 +45,40 @@ static uint32_t bitmap_logo[ 6*21 ] = {
     0x00000000, 0x000099FF, 0xFFFFFFFF, 0xFFFF0000, 0x00000000, 0x00000000
 };
 
+static uint32_t bitmap_drive[ 4*13 ] = {
+    0x00000000, 0x000000FF, 0x00000000, 0x00000000,
+    0x00000000, 0x0000FF00, 0xFF000000, 0x00000000,
+    0x00000000, 0x00FF0000, 0x00FF0000, 0x00000000,
+    0x0000FF00, 0xFF0000FF, 0x0000FF00, 0x00000000,
+    0x00FF00FF, 0x00000000, 0x000000FF, 0x00000000,
+    0xFF000000, 0xFF000000, 0x00FF0000, 0xFF000000,
+    0x00000000, 0x00FF0000, 0x000000FF, 0x00000000,
+    0x00000000, 0x0000FF00, 0x0000FF00, 0x00000000,
+    0x00000000, 0x000000FF, 0x00FF0000, 0x00000000,
+    0x00000000, 0x00000000, 0xFF000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00FF0000, 0x00000000,
+    0x00000000, 0x00000000, 0xFF000000, 0x00000000,
+    0x00000000, 0x000000FF, 0x00000000, 0x00000000
+};
+
+static uint32_t bitmap_dev[ 4*7 ] = {
+    0x0000FF00, 0x00000000, 0x0000FF00, 0x00000000,
+    0x00FF0000, 0x00000000, 0x000000FF, 0x00000000,
+    0x00FF0000, 0x00000000, 0x000000FF, 0x00000000,
+    0xFF000000, 0x00000000, 0x00000000, 0xFF000000,
+    0x00FF0000, 0xFF00FF00, 0xFF0000FF, 0x00000000,
+    0x00FF0000, 0x00000000, 0x000000FF, 0x00000000,
+    0x0000FF00, 0x00000000, 0x0000FF00, 0x00000000
+};
+
+static uint32_t bitmap_term[ 2*5 ] = {
+    0xFF000000, 0x00000000,
+    0x00FF0000, 0x00000000,
+    0x0000FF00, 0x00000000,
+    0x00FF0000, 0x00000000,
+    0xFF000000, 0xFFFFFF00
+};
+
 #define ECSPI_TRANSFER_BAUDRATE 140000000U
 #define ECSPI_CLK_FREQ \
     (CLOCK_GetPllFreq(kCLOCK_SystemPll1Ctrl) / (CLOCK_GetRootPreDivider(kCLOCK_RootEcspi2)) / \
@@ -155,6 +189,57 @@ void draw_error_screen( void ) {
     send_display_buf( &spi_data, SSD1322_PIXELCOUNT / 4 );
 }
 
+void draw_drive_screen( void ) {
+    _clear_spi_data( );
+
+    int word_width = 32;
+    int start_row = 25;
+    int start_word = 14;
+    // Copy boot bitmap to spi_data buffer
+    for( int row=0; row<13; row++ ) {
+        int cur_row = (start_row + row) * word_width;
+        for( int word=0; word<4; word++ ) {
+            spi_data[ cur_row + start_word + word ] = bitmap_drive[ (row*4) + word ];
+        }
+    }
+    // Send pixels to display
+    send_display_buf( &spi_data, SSD1322_PIXELCOUNT / 4 );
+}
+
+void draw_term_screen( void ) {
+    _clear_spi_data( );
+
+    int word_width = 32;
+    int start_row = 25;
+    int start_word = 14;
+    // Copy boot bitmap to spi_data buffer
+    for( int row=0; row<5; row++ ) {
+        int cur_row = (start_row + row) * word_width;
+        for( int word=0; word<2; word++ ) {
+            spi_data[ cur_row + start_word + word ] = bitmap_term[ (row*2) + word ];
+        }
+    }
+    // Send pixels to display
+    send_display_buf( &spi_data, SSD1322_PIXELCOUNT / 4 );
+}
+
+void draw_dev_screen( void ) {
+    _clear_spi_data( );
+
+    int word_width = 32;
+    int start_row = 25;
+    int start_word = 14;
+    // Copy boot bitmap to spi_data buffer
+    for( int row=0; row<7; row++ ) {
+        int cur_row = (start_row + row) * word_width;
+        for( int word=0; word<4; word++ ) {
+            spi_data[ cur_row + start_word + word ] = bitmap_dev[ (row*4) + word ];
+        }
+    }
+    // Send pixels to display
+    send_display_buf( &spi_data, SSD1322_PIXELCOUNT / 4 );
+}
+
 void update_display( void ) {
     PRINTF( "update_display\n\r" );
     // At boot, we draw the splash screen then go to sleep until the A53 software wakes us up.
@@ -162,14 +247,6 @@ void update_display( void ) {
     // get in_pixels from A53-side, pack 4 1-byte pixels into each uint32_t
     pack_display_buffer( a_core_pixel_buffer, &spi_data );
 
-
-    // send_display_buf( spi_data, DISPLAY_BUFLEN );
-    spi_data[ 10 ] = 0xFFFFFFFF;
-    spi_data[ 20 ] = 0xFFFFFFFF;
-    spi_data[ 30 ] = 0xFFFFFFFF;
-    spi_data[ 31 ] = 0xFFFFFFFF;
-    spi_data[ 32 ] = 0xFFFFFFFF;
-    spi_data[ 33 ] = 0xFFFFFFFF;
     send_display_buf( &spi_data, SSD1322_PIXELCOUNT );
 }
 

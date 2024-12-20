@@ -51,7 +51,8 @@ volatile bool deactivate_hmi_req = false;
 volatile bool flush_hmi_req = false;
 volatile bool update_display_req = false;
 volatile bool show_dev_screen_req = false;
-volatile bool show_thumb_screen_req = false;
+volatile bool show_term_screen_req = false;
+volatile bool show_drive_screen_req = false;
 volatile bool show_error_screen_req = false;
 volatile bool boot_sentinel = false;
 static bool hmi_is_active = false;
@@ -62,7 +63,10 @@ static int32_t my_ept_read_cb(void *payload, uint32_t payload_len, uint32_t src,
 {
     char str[ payload_len ];
     (void)memcpy( (void *)&str, payload, 3 );
-    
+    str[ 2 ] = '\0';
+
+    PRINTF( "M7 received %s\n\r", &str );
+
     if( !strcmp( str, "fh" ) ) { // Flush HMI Request
         flush_hmi_req = true;
     } else if ( !strcmp( str, "ud" ) ) { // Update Display Request
@@ -73,10 +77,13 @@ static int32_t my_ept_read_cb(void *payload, uint32_t payload_len, uint32_t src,
         deactivate_hmi_req = true;
     } else if ( !strcmp( str, "bs" ) ) { // Boot Sentinel
         boot_sentinel = true;
-    } else if ( !strcmp( str, "dm" ) ) { // Show Dev Mode Boot Screen
+    } else if ( !strcmp( str, "de" ) ) { // Show Dev Mode Boot Screen
         show_dev_screen_req = true;
-    } else if ( !strcmp( str, "tm" ) ) { // Show Thumb Drive Mode Boot Screen
-        show_thumb_screen_req = true;
+    } else if ( !strcmp( str, "tm" ) ) { // Show Term Mode Boot Screen
+        PRINTF( "Term Screen Req" );
+        show_term_screen_req = true;
+    } else if ( !strcmp( str, "dr" ) ) { // Show Drive Mode Boot Screen
+        show_drive_screen_req = true;
     } else if ( !strcmp( str, "er" ) ) { // Show Error Screen
         show_error_screen_req = true;
     }
@@ -119,10 +126,10 @@ int main(void)
     scan_hmi( );
     flush_hmi( );
 
-    // Pause for ~7 sec.
+    // Pause for ~1.5 sec.
     // This process started running at system power-on so we need to 
     // wait until Linux has finished bringing up remoteproc.
-    SDK_DelayAtLeastUs(7000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+    SDK_DelayAtLeastUs(1500000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 
     // Once Linux has remoteproc up, we can bring up rpmsg on M7 core which will
     // trigger the Linux rpmsg system to create the endpoint.
@@ -185,13 +192,20 @@ int main(void)
             }
         }
 
+        // Handle any direct display requests
+        if( show_error_screen_req ) { show_error_screen_req=false; draw_error_screen( ); }
+        if( show_drive_screen_req ) { show_drive_screen_req=false; draw_drive_screen( ); }
+        if( show_dev_screen_req ) { show_dev_screen_req=false; draw_dev_screen( ); }
+        if( show_term_screen_req ) { show_term_screen_req=false; draw_term_screen( ); }
+
         // If a display update has been requested from A-Cores...
         // (Note that this is async w/HMI scan cycle and will happen
         // at set display frame rate (~50-100Hz))
         if( update_display_req ) {
             update_display_req = false;
             update_display( );
-        }        
+        }  
+
     }
 }
 

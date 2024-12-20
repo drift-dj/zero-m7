@@ -19,6 +19,9 @@ void update_display( void );
 
 void draw_boot_screen( void );
 void draw_error_screen( void );
+void draw_drive_screen( void );
+void draw_term_screen( void );
+void draw_dev_screen( void );
 
 void send_display_command( uint8_t cmd );
 void send_display_byte( uint8_t data );
