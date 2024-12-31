@@ -25,7 +25,7 @@ void draw_dev_screen( void );
 
 void send_display_command( uint8_t cmd );
 void send_display_byte( uint8_t data );
-void send_display_buf( uint32_t *buf, int size );
+void send_display_pixel_buf( void );
 
 void pack_display_buffer( uint32_t * in_pixels, uint32_t * out_pixels );
 

@@ -65,7 +65,7 @@ static int32_t my_ept_read_cb(void *payload, uint32_t payload_len, uint32_t src,
     (void)memcpy( (void *)&str, payload, 3 );
     str[ 2 ] = '\0';
 
-    PRINTF( "M7 received %s\n\r", &str );
+    // PRINTF( "M7 msg: %s\n\r", &str );
 
     if( !strcmp( str, "fh" ) ) { // Flush HMI Request
         flush_hmi_req = true;
@@ -80,7 +80,6 @@ static int32_t my_ept_read_cb(void *payload, uint32_t payload_len, uint32_t src,
     } else if ( !strcmp( str, "de" ) ) { // Show Dev Mode Boot Screen
         show_dev_screen_req = true;
     } else if ( !strcmp( str, "tm" ) ) { // Show Term Mode Boot Screen
-        PRINTF( "Term Screen Req" );
         show_term_screen_req = true;
     } else if ( !strcmp( str, "dr" ) ) { // Show Drive Mode Boot Screen
         show_drive_screen_req = true;
@@ -126,10 +125,10 @@ int main(void)
     scan_hmi( );
     flush_hmi( );
 
-    // Pause for ~1.5 sec.
+    // Pause for ~2.5 sec.
     // This process started running at system power-on so we need to 
     // wait until Linux has finished bringing up remoteproc.
-    SDK_DelayAtLeastUs(1500000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+    SDK_DelayAtLeastUs(2500000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 
     // Once Linux has remoteproc up, we can bring up rpmsg on M7 core which will
     // trigger the Linux rpmsg system to create the endpoint.
@@ -143,6 +142,7 @@ int main(void)
         // PRINTF( "boot_sentinel: %d\n\r" );
         if( boot_sentinel_counter++ > 10 ) {
             // Boot sentinel wait has timed out - show sad face and hang
+            PRINTF( "M7 timed-out waiting for boot sentinel\n\r" );
             draw_error_screen( );
             while( 1 ) { ; } // Make this more power efficient (processor sleep state?)
         }
@@ -167,7 +167,7 @@ int main(void)
     // manner based on a fast loop here.
     while( 1 ) {
         // Wait until next tick - rate should be around 1kHz
-        SDK_DelayAtLeastUs(100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+        // SDK_DelayAtLeastUs(10, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
 
         if( activate_hmi_req ) {
             activate_hmi_req = false;
@@ -181,11 +181,13 @@ int main(void)
         if( hmi_is_active ) {
             // HMI Mux loop
             scan_hmi( );
+            PRINTF( "." );
 
             // If HMI Flush has been requested from A-Cores...
             // (Note this is async w/HMI scan cycle and will only
             // be requested by A-Cores every time an audio buffer ends)
             if( flush_hmi_req ) {
+                PRINTF( "\n\r" );
                 flush_hmi_req = false;
                 // Update HMI model and write to shared mem.
                 flush_hmi( );
@@ -202,10 +204,10 @@ int main(void)
         // (Note that this is async w/HMI scan cycle and will happen
         // at set display frame rate (~50-100Hz))
         if( update_display_req ) {
+            PRINTF( "\n\r" );
             update_display_req = false;
             update_display( );
         }  
-
     }
 }
 

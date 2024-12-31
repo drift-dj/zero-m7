@@ -31,6 +31,7 @@ add_executable(${MCUX_SDK_PROJECT_NAME}
     "${ProjDirPath}/../src/hmi/hmi_state_pb.c"
     "${ProjDirPath}/../src/hmi/hmi_state_pot.c"
     "${ProjDirPath}/../src/remoteproc/rsc_table.c"
+    "${ProjDirPath}/../src/sdma/sdma.c"
 
     "${SdkRootDirPath}/core/boards/evkmimx8mn/board.c"
     "${SdkRootDirPath}/core/boards/evkmimx8mn/board.h"
@@ -38,7 +39,9 @@ add_executable(${MCUX_SDK_PROJECT_NAME}
     "${SdkRootDirPath}/core/boards/evkmimx8mn/clock_config.h"
     "${SdkRootDirPath}/core/devices/MIMX8MN5/drivers/fsl_iomuxc.h"
     "${SdkRootDirPath}/core/drivers/ecspi/fsl_ecspi.c"
+    "${SdkRootDirPath}/core/drivers/ecspi/fsl_ecspi_sdma.c"
     "${SdkRootDirPath}/core/drivers/mu/fsl_mu.c"
+    "${SdkRootDirPath}/core/drivers/sdma/fsl_sdma.c"
 
     "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/common/llist.c"
     "${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/rpmsg_lite/rpmsg_lite.c"
@@ -58,6 +61,7 @@ target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE
 
     ${SdkRootDirPath}/core/drivers/ecspi
     ${SdkRootDirPath}/core/drivers/mu
+    ${SdkRootDirPath}/core/drivers/sdma
     ${SdkRootDirPath}/core/boards/evkmimx8mn
     ${SdkRootDirPath}/core/devices/MIMX8MN5/drivers
     ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include

@@ -21,6 +21,8 @@
     "fsl_common.h": "c",
     "hmi_shared_state_model.h": "c",
     "stdbool.h": "c",
-    "clock_config.h": "c"
+    "clock_config.h": "c",
+    "fsl_ecspi.h": "c",
+    "compare": "c"
   }
 }

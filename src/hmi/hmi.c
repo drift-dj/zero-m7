@@ -112,6 +112,7 @@ void scan_hmi( void ) {
 }
 
 void flush_hmi( void ) {
+    PRINTF( "flush_hmi\n\r" );
     // Update state machines
     update_hmi_enco_state( e_scans[ HMI_MUX_0_ENCO_5_T3], &local_hmi_state_model->tone_3_state );
     update_hmi_enco_state( e_scans[ HMI_MUX_1_ENCO_2_JOG], &local_hmi_state_model->jog_state );
@@ -132,29 +133,29 @@ void flush_hmi( void ) {
     memcpy( shared_hmi_state_model, local_hmi_state_model, sizeof(hmi_shared_state_model_t) );
 
     // Dump state to console
-    PRINTF( "pb:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d\n\r",
-        pb_scans[ PB_SW_0_HOTCUE ]->pb_val,
-        pb_scans[ PB_SW_1_PLAY ]->pb_val,
-        pb_scans[ PB_SW_2_FN_1 ]->pb_val,
-        pb_scans[ PB_SW_3_FN_2 ]->pb_val,
-        pb_scans[ PB_SW_4_FN_3 ]->pb_val,
-        pb_scans[ PB_SW_5_NAV ]->pb_val,
-        e_scans[ HMI_MUX_2_ENCO_1_VOL ]->pb_val,
-        e_scans[ HMI_MUX_1_ENCO_2_JOG ]->pb_val,
-        e_scans[ HMI_MUX_4_ENCO_3_T1 ]->pb_val,
-        e_scans[ HMI_MUX_6_ENCO_4_T2 ]->pb_val );
+    // PRINTF( "pb:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d\n\r",
+    //     pb_scans[ PB_SW_0_HOTCUE ]->pb_val,
+    //     pb_scans[ PB_SW_1_PLAY ]->pb_val,
+    //     pb_scans[ PB_SW_2_FN_1 ]->pb_val,
+    //     pb_scans[ PB_SW_3_FN_2 ]->pb_val,
+    //     pb_scans[ PB_SW_4_FN_3 ]->pb_val,
+    //     pb_scans[ PB_SW_5_NAV ]->pb_val,
+    //     e_scans[ HMI_MUX_2_ENCO_1_VOL ]->pb_val,
+    //     e_scans[ HMI_MUX_1_ENCO_2_JOG ]->pb_val,
+    //     e_scans[ HMI_MUX_4_ENCO_3_T1 ]->pb_val,
+    //     e_scans[ HMI_MUX_6_ENCO_4_T2 ]->pb_val );
     
-    PRINTF( "loc_stat n:%d p:%d f1:%d f3:%d\n\r", 
-        local_hmi_state_model->out_state.current_event,
-        local_hmi_state_model->play_state.current_event,
-        local_hmi_state_model->fn_1_state.current_event,
-        local_hmi_state_model->nav_state.current_event );
+    // PRINTF( "loc_stat n:%d p:%d f1:%d f3:%d\n\r", 
+    //     local_hmi_state_model->out_state.current_event,
+    //     local_hmi_state_model->play_state.current_event,
+    //     local_hmi_state_model->fn_1_state.current_event,
+    //     local_hmi_state_model->nav_state.current_event );
 
-    PRINTF( "shr_stat n:%d p:%d f1:%d f3:%d\n\r", 
-        shared_hmi_state_model->out_state.current_event,
-        shared_hmi_state_model->play_state.current_event,
-        shared_hmi_state_model->fn_1_state.current_event,
-        shared_hmi_state_model->nav_state.current_event );
+    // PRINTF( "shr_stat n:%d p:%d f1:%d f3:%d\n\r", 
+    //     shared_hmi_state_model->out_state.current_event,
+    //     shared_hmi_state_model->play_state.current_event,
+    //     shared_hmi_state_model->fn_1_state.current_event,
+    //     shared_hmi_state_model->nav_state.current_event );
 }
 
 void _sample_mux_addr( int addr ) {
