@@ -11,3 +11,7 @@ Need to re-add the vscode files but make sure they are environment agnostic.
 - Custom commands / Post-process utility
 
 Need to re-add the custom commands for building the .bin file. And, also need to add the post-process utility as a POST_BUILD command.
+
+- Move the CMAKE external projects to a separate folder
+
+This means the entire directory can be ignored.
