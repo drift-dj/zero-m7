@@ -1,0 +1,13 @@
+# CMake
+
+- Setting the output file type to .ELF
+
+Should probably be handled by the post-build command, or a custom command.
+
+- Re-add the vscode files for workspace, launch, tasks, etc.
+
+Need to re-add the vscode files but make sure they are environment agnostic.
+
+- Custom commands / Post-process utility
+
+Need to re-add the custom commands for building the .bin file. And, also need to add the post-process utility as a POST_BUILD command.

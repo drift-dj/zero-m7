@@ -12,7 +12,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE
    ${EXTERNAL_LIB_PATH}/rpmsg-lite/lib/include
    ${EXTERNAL_LIB_PATH}/rpmsg-lite/lib/include/environment/bm
    ${EXTERNAL_LIB_PATH}/rpmsg-lite/lib/include/platform/imx8mn_m7
-
 )
 
 add_dependencies(${PROJECT_NAME} rpmsg-lite)
