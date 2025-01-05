@@ -4,9 +4,11 @@
   "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
   "cmake.useCMakePresets": "always",
   "cmake.buildTask": true,
-  "cmake.sourceDirectory": "${workspaceFolder}/armgcc",
+  "cmake.sourceDirectory": "/home/nic/workspace/external/driftdj/zero-m7",
   "git.ignoreLimitWarning": true,
   "files.associations": {
+    "*.embeddedhtml": "html",
+    "*.meson": "meson",
     "board.h": "c",
     "pin_mux.h": "c",
     "rsc_table.h": "c",
@@ -23,6 +25,9 @@
     "stdbool.h": "c",
     "clock_config.h": "c",
     "fsl_ecspi.h": "c",
-    "compare": "c"
-  }
+    "compare": "c",
+    "fsl_clock.h": "c",
+    "fsl_ecspi_sdma.h": "c"
+  },
+  "codechecker.editor.showDatabaseDialog": false
 }

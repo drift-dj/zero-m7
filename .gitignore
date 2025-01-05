@@ -41,7 +41,8 @@
 *.idb
 *.pdb
 
-*armgcc/debug/*
+# Build directory
+build/
 
 # Kernel Module Compile Results
 *.mod*
