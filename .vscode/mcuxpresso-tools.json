@@ -1,20 +1,20 @@
-{
-  "version": "24.9",
-  "toolchainPath": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/tools",
-  "linkedProjects": [],
-  "trustZoneType": "none",
-  "multicoreType": "none",
-  "debug": {
-    "linkserver": {},
-    "pemicro": {},
-    "segger": {}
-  },
-  "projectType": "sdk-freestanding",
-  "sdk": {
-    "version": "2.16.000",
-    "path": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7/imx8_m7_sdk",
-    "boardId": "evkmimx8mn",
-    "deviceId": "MIMX8MN5xxxIZ",
-    "coreId": "cm7_MIMX8MN5xxxIZ"
-  }
-}
+// {
+//   "version": "24.9",
+//   "toolchainPath": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7-toolchain/tools",
+//   "linkedProjects": [],
+//   "trustZoneType": "none",
+//   "multicoreType": "none",
+//   "debug": {
+//     "linkserver": {},
+//     "pemicro": {},
+//     "segger": {}
+//   },
+//   "projectType": "sdk-freestanding",
+//   "sdk": {
+//     "version": "2.16.000",
+//     "path": "/Users/jaredwheeler/Documents/Drift/dev/zero-m7/imx8_m7_sdk",
+//     "boardId": "evkmimx8mn",
+//     "deviceId": "MIMX8MN5xxxIZ",
+//     "coreId": "cm7_MIMX8MN5xxxIZ"
+//   }
+// }

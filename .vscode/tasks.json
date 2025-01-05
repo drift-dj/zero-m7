@@ -5,38 +5,13 @@
       "type": "cmake",
       "label": "CMake: build",
       "command": "build",
-      "preset": "debug",
       "targets": [
         "all"
       ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "problemMatcher": [
-        "$gcc"
-      ],
+      "preset": "${command:cmake.activeBuildPresetName}",
+      "group": "build",
+      "problemMatcher": [],
       "detail": "CMake template build task"
-    },
-    {
-      "type": "cmake",
-      "label": "CMake: clean",
-      "command": "clean",
-      "preset": "debug",
-      "problemMatcher": [
-        "$gcc"
-      ],
-      "detail": "CMake template clean task"
-    },
-    {
-      "type": "cmake",
-      "label": "CMake: configure",
-      "command": "configure",
-      "preset": "debug",
-      "problemMatcher": [
-        "$gcc"
-      ],
-      "detail": "CMake template configure task"
     }
   ]
 }
