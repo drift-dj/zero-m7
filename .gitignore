@@ -44,6 +44,10 @@
 # Build directory
 build/
 
+# CMake Libraries
+lib/cmsis
+lib/rpmsg-lite
+
 # Kernel Module Compile Results
 *.mod*
 *.cmd
