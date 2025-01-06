@@ -37,7 +37,7 @@
 		{
 			"name": "debug",
 			"description": "Build the project in debug mode.",
-			"configurePreset": "default"			
+			"configurePreset": "default"
 		}
 	]
 

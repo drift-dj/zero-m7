@@ -4,7 +4,7 @@
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 cmake_minimum_required(VERSION 3.23)
 set(CMAKE_GENERATOR "Ninja")
-include(ExternalProject)
+include(FetchContent)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Project Definition / Settings
@@ -30,8 +30,6 @@ set(CMAKE_BUILD_TYPE "release" CACHE STRING "Build type" FORCE)
 # Variables
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/${CMAKE_BUILD_TYPE})
-set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/${CMAKE_BUILD_TYPE})
-set(EXTERNAL_LIB_PATH ${CMAKE_SOURCE_DIR}/lib)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Build Options
@@ -57,12 +55,6 @@ target_compile_definitions(
 include(${CMAKE_SOURCE_DIR}/cmake/compiler_flags.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 
-# ------------------------------------------------------------------------------
-# External Libraries
-# ------------------------------------------------------------------------------
-include(${CMAKE_SOURCE_DIR}/lib/nxp/core/all_devices.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/lib-cmsis-6.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/lib-rpmsg-lite.cmake)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Source Code Files
@@ -89,14 +81,6 @@ target_sources(${PROJECT_NAME} PRIVATE
    "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/ecspi/fsl_ecspi_sdma.c"
    "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/mu/fsl_mu.c"
    "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/sdma/fsl_sdma.c"
-
-   # rpmsg-lite
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/common/llist.c"
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/rpmsg_lite/rpmsg_lite.c"
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/rpmsg_lite/rpmsg_ns.c"
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/virtio/virtqueue.c"
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/rpmsg_lite/porting/environment/rpmsg_env_bm.c"
-   "${CMAKE_SOURCE_DIR}/lib/rpmsg-lite/lib/rpmsg_lite/porting/platform/imx8mn_m7/rpmsg_platform.c"
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
@@ -118,6 +102,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE
    	"${CMAKE_SOURCE_DIR}/lib/nxp/core/devices/MIMX8MN5"
 	"${CMAKE_SOURCE_DIR}/lib/nxp/core/devices/MIMX8MN5/drivers"
 )
+
+# ------------------------------------------------------------------------------
+# External Libraries
+# ------------------------------------------------------------------------------
+include(${CMAKE_SOURCE_DIR}/lib/nxp/core/all_devices.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/lib-cmsis-6.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/lib-rpmsg-lite.cmake)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Archived for now
