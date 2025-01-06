@@ -5,7 +5,7 @@ FetchContent_Declare(rpmsg-lite
 
 FetchContent_MakeAvailable(rpmsg-lite)
 
-target_sources(${PROJECT_NAME} PRIVATE
+target_sources(${TARGET_NAME} PRIVATE
    ${rpmsg-lite_SOURCE_DIR}/lib/common/llist.c
    ${rpmsg-lite_SOURCE_DIR}/lib/rpmsg_lite/rpmsg_lite.c
    ${rpmsg-lite_SOURCE_DIR}/lib/rpmsg_lite/rpmsg_ns.c
@@ -14,7 +14,7 @@ target_sources(${PROJECT_NAME} PRIVATE
    ${rpmsg-lite_SOURCE_DIR}/lib/rpmsg_lite/porting/platform/imx8mn_m7/rpmsg_platform.c
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${TARGET_NAME} PRIVATE
    ${rpmsg-lite_SOURCE_DIR}/lib/include
    ${rpmsg-lite_SOURCE_DIR}/lib/include/environment/bm
    ${rpmsg-lite_SOURCE_DIR}/lib/include/platform/imx8mn_m7

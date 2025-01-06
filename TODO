@@ -1,9 +1,5 @@
 # CMake
 
-- Setting the output file type to .ELF
-
-Should probably be handled by the post-build command, or a custom command.
-
 - Re-add the vscode files for workspace, launch, tasks, etc.
 
 Need to re-add the vscode files but make sure they are environment agnostic.
@@ -11,3 +7,15 @@ Need to re-add the vscode files but make sure they are environment agnostic.
 - Custom commands / Post-process utility
 
 Need to re-add the custom commands for building the .bin file. And, also need to add the post-process utility as a POST_BUILD command.
+
+- Compiler Toolchain Path
+
+This is currently set in CMakePresets.json to:
+
+```
+"environment": {
+	"ARMGCC_DIR": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools"
+}
+```
+
+This should just be removed and the user should set it in their environment.

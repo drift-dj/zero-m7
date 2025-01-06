@@ -5,6 +5,6 @@ FetchContent_Declare(cmsis6
 
 FetchContent_MakeAvailable(cmsis6)
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${TARGET_NAME} PRIVATE
    ${cmsis6_SOURCE_DIR}/CMSIS/Core/Include
 )

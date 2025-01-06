@@ -26,18 +26,50 @@
 
 		},
 		{
-			"name": "default",
-			"description": "Default configuration for the Zero-M7 project.",
+			"name": "debug",
+			"description": "Debug configuration.",
 			"inherits": "base",
-			"hidden": false
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
+			"name": "release",
+			"description": "Release configuration.",
+			"inherits": "base",
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release"
+			}
+		},
+		{
+			"name": "release-with-debug-info",
+			"description": "Release configuration with debug symbols (unstripped)",
+			"inherits": "release",
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "RelWithDebInfo"
+			}
 		}
+		
 	],
 
 	"buildPresets": [
 		{
 			"name": "debug",
-			"description": "Build the project in debug mode.",
-			"configurePreset": "default"
+			"description": "Debug build",
+			"configurePreset": "debug"
+		},
+		{
+			"name": "release",
+			"description": "Release build",
+			"configurePreset": "release"
+		},
+		{
+			"name": "release-with-debug-info",
+			"description": "Release build with debug info",
+			"configurePreset": "release-with-debug-info"
 		}
 	]
 

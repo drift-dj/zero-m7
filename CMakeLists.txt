@@ -24,12 +24,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(CMAKE_BUILD_TYPE "release" CACHE STRING "Build type" FORCE)
+# set(CMAKE_BUILD_TYPE "release" CACHE STRING "Build type" FORCE)
 
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-# Variables
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/${CMAKE_BUILD_TYPE})
+# # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
+# # Variables
+# # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
+# set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/${CMAKE_BUILD_TYPE})
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Build Options
@@ -40,14 +40,30 @@ set(DEBUG_CONSOLE "UART" CACHE STRING "Debug console" FORCE)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Executable
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-add_executable(${PROJECT_NAME})
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}.elf")
+string(TOLOWER "${PROJECT_NAME}_v${PROJECT_VERSION}_${CMAKE_BUILD_TYPE}" TARGET_NAME)
+add_executable(${TARGET_NAME})
 
-target_compile_definitions(
-    ${PROJECT_NAME}
-    PRIVATE
+set_target_properties(${TARGET_NAME} PROPERTIES
+    SUFFIX ".elf"
+)
+
+target_compile_definitions(${TARGET_NAME} PRIVATE
     DISPLAY_SSD1322
 )
+
+# # Set a default build type if none was specified
+# set(default_build_type "RelWithDebInfo")
+# if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+#   message(STATUS "Setting build type to '${default_build_type}' as none was specified.")
+#   set(CMAKE_BUILD_TYPE "${default_build_type}" CACHE
+#       STRING "Choose the type of build."
+#       FORCE
+#   )
+#   # Set the possible values of build type for cmake-gui/ccmake
+#   set_property(CACHE CMAKE_BUILD_TYPE
+#     PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo"
+#   )
+# endif()
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Additional CMake Files
@@ -59,7 +75,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Source Code Files
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-target_sources(${PROJECT_NAME} PRIVATE
+target_sources(${TARGET_NAME} PRIVATE
 	# project
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"
@@ -86,7 +102,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Include Directories
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${TARGET_NAME} PRIVATE
    "${CMAKE_SOURCE_DIR}/src"
 	"${CMAKE_SOURCE_DIR}/src/display"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322"

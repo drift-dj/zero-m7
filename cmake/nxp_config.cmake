@@ -3,7 +3,7 @@
 #  ${SdkRootDirPath}/devices/MIMX8MN6/all_lib_device.cmake
 
 set(MCUX_BUILD_TYPES debug release)
-set(MCUX_SDK_PROJECT_NAME ${PROJECT_NAME})
+set(MCUX_SDK_PROJECT_NAME ${TARGET_NAME})
 
 set(CONFIG_COMPILER gcc)
 set(CONFIG_TOOLCHAIN armgcc)
