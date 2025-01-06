@@ -9,7 +9,6 @@ include(FetchContent)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Project Definition / Settings
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-
 project(zero-m7
   VERSION 0.0.1
   DESCRIPTION "Cortex-M7 firmware for the NXP i.MX 8M Nano on the Drift DJ Zero"
@@ -24,12 +23,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-# set(CMAKE_BUILD_TYPE "release" CACHE STRING "Build type" FORCE)
-
-# # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-# # Variables
-# # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-# set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/${CMAKE_BUILD_TYPE})
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Build Options
@@ -51,26 +44,11 @@ target_compile_definitions(${TARGET_NAME} PRIVATE
     DISPLAY_SSD1322
 )
 
-# # Set a default build type if none was specified
-# set(default_build_type "RelWithDebInfo")
-# if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-#   message(STATUS "Setting build type to '${default_build_type}' as none was specified.")
-#   set(CMAKE_BUILD_TYPE "${default_build_type}" CACHE
-#       STRING "Choose the type of build."
-#       FORCE
-#   )
-#   # Set the possible values of build type for cmake-gui/ccmake
-#   set_property(CACHE CMAKE_BUILD_TYPE
-#     PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo"
-#   )
-# endif()
-
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Additional CMake Files
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 include(${CMAKE_SOURCE_DIR}/cmake/compiler_flags.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
-
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Source Code Files
