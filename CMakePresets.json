@@ -21,7 +21,8 @@
 				"CMAKE_EXPORT_COMPILE_COMMANDS": "YES"
 			},
 			"environment": {
-				"ARMGCC_DIR": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools"
+				"ARMGCC_DIR": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools",
+				"MCUX_FIXELF_PATH": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.bin.linux_24.9.0.202407110857/binaries/mcux-fixelf"
 			}
 
 		},

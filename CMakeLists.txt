@@ -33,12 +33,11 @@ set(DEBUG_CONSOLE "UART" CACHE STRING "Debug console" FORCE)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Executable
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
+# Generate a name for the output file based on the project name and version
+# replace . with _ and convert to lowercase
 string(TOLOWER "${PROJECT_NAME}_v${PROJECT_VERSION}_${CMAKE_BUILD_TYPE}" TARGET_NAME)
+string(REPLACE "." "_" TARGET_NAME ${TARGET_NAME})
 add_executable(${TARGET_NAME})
-
-set_target_properties(${TARGET_NAME} PROPERTIES
-    SUFFIX ".elf"
-)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE
     DISPLAY_SSD1322
@@ -105,25 +104,43 @@ include(${CMAKE_SOURCE_DIR}/cmake/lib-cmsis-6.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/lib-rpmsg-lite.cmake)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-# Archived for now
+# Pre/Post/Custom Build Commands
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
+# Set the output path for the binaries (.elf and .bin)
+set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${EXECUTABLE_OUTPUT_PATH})
 
-# IF(NOT DEFINED TARGET_LINK_SYSTEM_LIBRARIES)  
-#     SET(TARGET_LINK_SYSTEM_LIBRARIES "-lm -lc -lgcc -lnosys")  
-# ENDIF()  
+# Add the directory to the files/folders to be cleaned when running clean rebuild or clean all
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES 
+	"${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+)
 
-# TARGET_LINK_LIBRARIES(${PROJECT_NAME} PRIVATE -Wl,--start-group)
+# Add the suffix .elf to the output file
+set_target_properties(${TARGET_NAME} PROPERTIES
+    SUFFIX ".elf"
+)
 
-# target_link_libraries(${PROJECT_NAME} PRIVATE ${TARGET_LINK_SYSTEM_LIBRARIES})
+# Add a custom command to be run postbuild to generate a binary file.
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+	COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${TARGET_NAME}> ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin
+	COMMAND ${CMAKE_COMMAND} -E echo "Generated binary: ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin"
+	VERBATIM
+)
 
-# TARGET_LINK_LIBRARIES(${PROJECT_NAME} PRIVATE -Wl,--end-group)
+# Add a post-build command to execute NXP mcux-fixelf utility.
+# This utility is required to generate a binary that the MCU can boot
+# if(DEFINED ENV{MCUX_FIXELF_PATH})
+# 	message(STATUS "Post-process utility: $ENV{MCUX_FIXELF_PATH}")
+	
+# 	add_custom_command(
+# 		TARGET ${TARGET_NAME} POST_BUILD
+# 		WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
+# 		COMMAND $ENV{MCUX_FIXELF_PATH} ${TARGET_NAME}.elf
+# 		# COMMAND ${CMAKE_COMMAND} -E rename $<TARGET_FILE_NAME:${TARGET_NAME}> ${TARGET_NAME}.bin
+# 		COMMAND ${CMAKE_COMMAND} -E echo "Generated binary: ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin"
+# 		VERBATIM
+# 	)
 
-# ADD_CUSTOM_COMMAND(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_OBJCOPY}
-# -Obinary ${EXECUTABLE_OUTPUT_PATH}/${PROJECT_NAME} ${EXECUTABLE_OUTPUT_PATH}/zero-m7.bin)
-
-# set_target_properties(${PROJECT_NAME} PROPERTIES ADDITIONAL_CLEAN_FILES "output.map;${EXECUTABLE_OUTPUT_PATH}/zero-m7.bin")
-
-# Post-process utility
-# add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-#     COMMAND ${POSTPROCESS_UTILITY} $<TARGET_FILE:${PROJECT_NAME}>
-# )
+# else()
+# 	message(WARNING "MCUX_FIXELF_PATH not set")
+# endif()
