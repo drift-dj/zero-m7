@@ -4,10 +4,6 @@
 
 Need to re-add the vscode files but make sure they are environment agnostic.
 
-- Custom commands / Post-process utility
-
-Need to re-add the custom commands for building the .bin file. And, also need to add the post-process utility as a POST_BUILD command.
-
 - Compiler Toolchain Path
 
 This is currently set in CMakePresets.json to:
