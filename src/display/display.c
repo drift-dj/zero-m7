@@ -113,9 +113,8 @@ void enter_display_cmd_mode( void );
 void enter_display_buf_mode( void );
 void _clear_spi_data( void );
 
-void * vid_sdma_cb(struct _sdma_handle *handle, void *userData, bool transferDone, uint32_t bdIndex) {
+void vid_sdma_cb(ECSPI_Type *base, ecspi_sdma_handle_t *handle, status_t status, void *userData) {
     PRINTF( "vid_sdma_callback\n\r" );
-    return NULL;
 }
 
 void init_display( void ) {
@@ -183,12 +182,12 @@ void enter_display_buf_mode( void ) {
     SDMA_Init(SDMA, &sdmaConfig);
 
     // dma_tx_handle = malloc( sizeof( sdma_handle_t ) );
-    SDMA_CreateHandle( &dma_tx_handle, SDMA, 1, &dma_context );
-    SDMA_SetChannelPriority( SDMA, 1, 255 );
+    SDMA_CreateHandle( &dma_tx_handle, SDMA, 2, &dma_context );
+    SDMA_SetChannelPriority( SDMA, 2, 200 );
 
     // dma_rx_handle = malloc( sizeof( sdma_handle_t ) );
-    SDMA_CreateHandle( &dma_rx_handle, SDMA, 2, &dma_context );
-    SDMA_SetChannelPriority( SDMA, 2, 127 );
+    SDMA_CreateHandle( &dma_rx_handle, SDMA, 3, &dma_context );
+    SDMA_SetChannelPriority( SDMA, 3, 199 );
     
     // ecspi_sdma_handle = malloc( sizeof( ecspi_sdma_handle_t ) );
     ECSPI_MasterTransferCreateHandleSDMA(
@@ -200,13 +199,13 @@ void enter_display_buf_mode( void ) {
         &dma_rx_handle,
         0, // No tx event source since we're manually triggering
         0, // No rx event source since we're manually triggering
-        1, // tx_chan
-        2  // rx_chan
+        2, // tx_chan
+        3  // rx_chan
     );
 
     spi_dma_xfer = malloc( sizeof( ecspi_transfer_t ) );
-    spi_dma_xfer->txData   = &spi_tx_data;
-    spi_dma_xfer->rxData   = &spi_rx_data;
+    spi_dma_xfer->txData   = spi_tx_data;
+    spi_dma_xfer->rxData   = spi_rx_data;
     spi_dma_xfer->dataSize = 2048;
     spi_dma_xfer->channel  = kECSPI_Channel0;
 
@@ -357,7 +356,7 @@ void send_display_pixel_buf( void ) {
 
     // PRINTF( "writing buf\n\r" );
     ecspi_transfer_t xfer;
-    xfer.txData   = &spi_tx_data;
+    xfer.txData   = spi_tx_data;
     xfer.rxData   = NULL;
     xfer.dataSize = 2048;
     xfer.channel  = kECSPI_Channel0;

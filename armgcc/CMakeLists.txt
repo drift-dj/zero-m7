@@ -71,6 +71,8 @@ target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE
     ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include
     ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include/environment/bm
     ${SdkRootDirPath}/middleware/multicore/rpmsg_lite/lib/include/platform/imx8mn_m7
+
+    ${SdkRootDirPath}/core/CMSIS/Core/Include
 )
 
 include(${SdkRootDirPath}/core/devices/MIMX8MN5/all_lib_device.cmake)
