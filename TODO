@@ -1,17 +1,4 @@
 # CMake
 
-- Re-add the vscode files for workspace, launch, tasks, etc.
-
-Need to re-add the vscode files but make sure they are environment agnostic.
-
-- Compiler Toolchain Path
-
-This is currently set in CMakePresets.json to:
-
-```
-"environment": {
-	"ARMGCC_DIR": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools"
-}
-```
-
-This should just be removed and the user should set it in their environment.
+- Cleanup the vscode files for workspace, launch, tasks, etc.
+- Investigate if we can use standard ARMGCC to replace MCUXPresso.

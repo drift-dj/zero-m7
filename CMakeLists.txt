@@ -80,7 +80,7 @@ target_sources(${TARGET_NAME} PRIVATE
 # Include Directories
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_include_directories(${TARGET_NAME} PRIVATE
-   "${CMAKE_SOURCE_DIR}/src"
+  "${CMAKE_SOURCE_DIR}/src"
 	"${CMAKE_SOURCE_DIR}/src/display"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322"
 	# "${CMAKE_SOURCE_DIR}/src/gpio"
@@ -117,7 +117,7 @@ set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES
 
 # Add the suffix .elf to the output file
 set_target_properties(${TARGET_NAME} PROPERTIES
-    SUFFIX ".elf"
+  SUFFIX ".elf"
 )
 
 # Add a custom command to be run postbuild to generate a binary file.
