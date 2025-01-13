@@ -139,19 +139,19 @@ static uint32_t SDMA_GetInstance(SDMAARM_Type *base)
 
 static void SDMA_RunChannel0(SDMAARM_Type *base)
 {
-    PRINTF( "SDMA_RunChannel0 0\n\r" );
+    // PRINTF( "SDMA_RunChannel0 0\n\r" );
 
     /* Start channel 0 */
     SDMA_StartChannelSoftware(base, 0U);
 
-    PRINTF( "SDMA_RunChannel0 1\n\r" );
+    // PRINTF( "SDMA_RunChannel0 1\n\r" );
 
     /* Waiting for channel 0 finished */
     while ((base->STOP_STAT & 0x1U) == 1U)
     {
     }
 
-    PRINTF( "SDMA_RunChannel0 2\n\r" );
+    // PRINTF( "SDMA_RunChannel0 2\n\r" );
 
     /* Clear the channel interrupt status */
     SDMA_ClearChannelInterruptStatus(base, 0x1U);
@@ -159,7 +159,7 @@ static void SDMA_RunChannel0(SDMAARM_Type *base)
     /* Set SDMA context switch to dynamic switching */
     SDMA_SetContextSwitchMode(base, kSDMA_ContextSwitchModeDynamic);
 
-    PRINTF( "SDMA_RunChannel0 3\n\r" );
+    // PRINTF( "SDMA_RunChannel0 3\n\r" );
     
 }
 
@@ -234,14 +234,14 @@ static uint32_t SDMA_GetScriptAddr(sdma_peripheral_t peripheral, sdma_transfer_t
 
 static void SDMA_LoadContext(sdma_handle_t *handle, const sdma_transfer_config_t *config)
 {
-    PRINTF( "SDMA_LoadContext 0\n\r" );
+    // PRINTF( "SDMA_LoadContext 0\n\r" );
 
     uint32_t instance            = SDMA_GetInstance(handle->base);
     sdma_context_data_t *context = handle->context;
 
     (void)memset(context, 0, sizeof(sdma_context_data_t));
 
-    PRINTF( "SDMA_LoadContext 1\n\r" );
+    // PRINTF( "SDMA_LoadContext 1\n\r" );
 
     /* Set SDMA core's PC to the channel script address */
     context->PC = (uint16_t)config->scriptAddr;
@@ -255,7 +255,7 @@ static void SDMA_LoadContext(sdma_handle_t *handle, const sdma_transfer_config_t
     }
     else
     {
-        PRINTF( "SDMA_LoadContext 2\n\r" );
+        // PRINTF( "SDMA_LoadContext 2\n\r" );
 
         /* Set the request source into context */
         if (config->eventSource >= 32U)
@@ -279,7 +279,7 @@ static void SDMA_LoadContext(sdma_handle_t *handle, const sdma_transfer_config_t
             context->GeneralReg[6] = (uint32_t)config->srcAddr;
         }
 
-        PRINTF( "SDMA_LoadContext 3\n\r" );
+        // PRINTF( "SDMA_LoadContext 3\n\r" );
         /* Set watermark, multi fifo for p2p, m2p and p2m into context */
         context->GeneralReg[7] =
             ((config->bytesPerRequest & (uint32_t)kSDMA_MultiFifoWatermarkLevelMask)
@@ -291,7 +291,7 @@ static void SDMA_LoadContext(sdma_handle_t *handle, const sdma_transfer_config_t
              << kSDMA_MultiFifoSwDoneSelectorShift);
     }
 
-    PRINTF( "SDMA_LoadContext 4\n\r" );
+    // PRINTF( "SDMA_LoadContext 4\n\r" );
 
     s_SDMABD[instance][0].command = (uint8_t)kSDMA_BDCommandSETDM;
     s_SDMABD[instance][0].status =
@@ -304,12 +304,12 @@ static void SDMA_LoadContext(sdma_handle_t *handle, const sdma_transfer_config_t
 #endif
     s_SDMABD[instance][0].extendBufferAddr = 2048UL + (sizeof(*context) / 4UL) * handle->channel;
 
-    PRINTF( "SDMA_LoadContext 4\n\r" );
+    // PRINTF( "SDMA_LoadContext 4\n\r" );
 
     /* Run channel0 scripts after context prepared */
     SDMA_RunChannel0(handle->base);
 
-    PRINTF( "SDMA_LoadContext 5\n\r" );
+    // PRINTF( "SDMA_LoadContext 5\n\r" );
 }
 
 void SDMA_LoadScript(SDMAARM_Type *base, uint32_t destAddr, void *srcAddr, size_t bufferSizeBytes)
@@ -391,7 +391,7 @@ void SDMA_Init(SDMAARM_Type *base, const sdma_config_t *config)
 
 #if !(defined(FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL) && FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL)
     /* Ungate SDMA periphral clock */
-    PRINTF( "Enabling clock: %d\n\r", instance );
+    // PRINTF( "Enabling clock: %d\n\r", instance );
     CLOCK_EnableClock(s_sdmaClockName[instance]);
 #endif /* FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL */
 
@@ -902,7 +902,7 @@ void SDMA_PrepareP2PTransfer(sdma_transfer_config_t *config,
 
 void SDMA_SubmitTransfer(sdma_handle_t *handle, const sdma_transfer_config_t *config)
 {
-    PRINTF( "SDMA_SubmitTransfer 0\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 0\n\r" );
     assert(handle != NULL);
     assert(config != NULL);
     assert(config->transferSzie <= 0xFFFFU);
@@ -923,7 +923,7 @@ void SDMA_SubmitTransfer(sdma_handle_t *handle, const sdma_transfer_config_t *co
     }
 #endif
 
-    PRINTF( "SDMA_SubmitTransfer 1\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 1\n\r" );
 
     /* Set event source channel */
     if (config->type != kSDMA_MemoryToMemory)
@@ -939,7 +939,7 @@ void SDMA_SubmitTransfer(sdma_handle_t *handle, const sdma_transfer_config_t *co
         }
     }
 
-    PRINTF( "SDMA_SubmitTransfer 2\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 2\n\r" );
 
     /* DO register shall always set */
     handle->base->DSPOVR |= (1UL << handle->channel);
@@ -964,7 +964,7 @@ void SDMA_SubmitTransfer(sdma_handle_t *handle, const sdma_transfer_config_t *co
         handle->base->HOSTOVR &= ~(1UL << handle->channel);
     }
 
-    PRINTF( "SDMA_SubmitTransfer 3\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 3\n\r" );
 
     /* If use default buffer descriptor, configure the buffer descriptor */
     if (handle->BDPool == NULL)
@@ -983,12 +983,12 @@ void SDMA_SubmitTransfer(sdma_handle_t *handle, const sdma_transfer_config_t *co
         }
     }
 
-    PRINTF( "SDMA_SubmitTransfer 4\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 4\n\r" );
 
     /*Load the context */
     SDMA_LoadContext(handle, config);
 
-    PRINTF( "SDMA_SubmitTransfer 5\n\r" );
+    // PRINTF( "SDMA_SubmitTransfer 5\n\r" );
 
 }
 

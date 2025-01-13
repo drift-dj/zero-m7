@@ -85,6 +85,17 @@ void BOARD_InitPins(void) {
     IOMUXC_SetPinConfig(IOMUXC_ECSPI2_SS0_ECSPI2_SS0, 
                         IOMUXC_SW_PAD_CTL_PAD_DSE(4U) |
                         IOMUXC_SW_PAD_CTL_PAD_PE(0U));
+
+    IOMUXC_SetPinMux(IOMUXC_I2C2_SCL_I2C2_SCL, 1U);
+    IOMUXC_SetPinConfig(IOMUXC_I2C2_SCL_I2C2_SCL, 
+                        IOMUXC_SW_PAD_CTL_PAD_DSE(6U) |
+                        IOMUXC_SW_PAD_CTL_PAD_FSEL(2U) |
+                        IOMUXC_SW_PAD_CTL_PAD_HYS_MASK);
+    IOMUXC_SetPinMux(IOMUXC_I2C2_SDA_I2C2_SDA, 1U);
+    IOMUXC_SetPinConfig(IOMUXC_I2C2_SDA_I2C2_SDA, 
+                        IOMUXC_SW_PAD_CTL_PAD_DSE(6U) |
+                        IOMUXC_SW_PAD_CTL_PAD_FSEL(2U) |
+                        IOMUXC_SW_PAD_CTL_PAD_HYS_MASK);
 }
 
 /***********************************************************************************************************************

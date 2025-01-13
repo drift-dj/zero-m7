@@ -20,6 +20,8 @@
 
 #include "rsc_table.h"
 
+#include "i2c.h"
+
 #include "display_type.h"
 #include "hmi_type.h"
 
@@ -133,6 +135,8 @@ int main(void)
     // Once Linux has remoteproc up, we can bring up rpmsg on M7 core which will
     // trigger the Linux rpmsg system to create the endpoint.
     init_rpmsg( );
+
+    init_i2c( );
 
     // Once Linux has finished booting and starts executing inittab, it will
     // launch boot_util which will check-in over rpmsg with "bs\0" - boot sentinel.

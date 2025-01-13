@@ -30,6 +30,7 @@ add_executable(${MCUX_SDK_PROJECT_NAME}
     "${ProjDirPath}/../src/hmi/hmi_state_enco.c"
     "${ProjDirPath}/../src/hmi/hmi_state_pb.c"
     "${ProjDirPath}/../src/hmi/hmi_state_pot.c"
+    "${ProjDirPath}/../src/i2c/i2c.c"
     "${ProjDirPath}/../src/remoteproc/rsc_table.c"
     "${ProjDirPath}/../src/sdma/sdma.c"
 
@@ -40,6 +41,7 @@ add_executable(${MCUX_SDK_PROJECT_NAME}
     "${SdkRootDirPath}/core/devices/MIMX8MN5/drivers/fsl_iomuxc.h"
     "${SdkRootDirPath}/core/drivers/ecspi/fsl_ecspi.c"
     "${SdkRootDirPath}/core/drivers/ecspi/fsl_ecspi_sdma.c"
+    "${SdkRootDirPath}/core/drivers/ii2c/fsl_i2c.c"
     "${SdkRootDirPath}/core/drivers/mu/fsl_mu.c"
     "${SdkRootDirPath}/core/drivers/sdma/fsl_sdma.c"
 
@@ -57,9 +59,11 @@ target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE
     ${ProjDirPath}/../src/display/ssd1322
     # ${ProjDirPath}/../src/gpio
     ${ProjDirPath}/../src/hmi
+    ${ProjDirPath}/../src/i2c
     ${ProjDirPath}/../src/remoteproc
 
     ${SdkRootDirPath}/core/drivers/ecspi
+    ${SdkRootDirPath}/core/drivers/ii2c
     ${SdkRootDirPath}/core/drivers/mu
     ${SdkRootDirPath}/core/drivers/sdma
     ${SdkRootDirPath}/core/boards/evkmimx8mn
