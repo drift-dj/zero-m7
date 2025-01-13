@@ -1,0 +1,4 @@
+# CMake
+
+- Cleanup the vscode files for workspace, launch, tasks, etc.
+- Investigate if we can use standard ARMGCC to replace MCUXPresso.

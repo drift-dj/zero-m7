@@ -1,0 +1,74 @@
+{
+	"version": 7,
+
+	"cmakeMinimumRequired": {
+		"major": 3,
+		"minor": 19,
+		"patch": 0
+	},
+
+	"configurePresets": [
+		{
+			"name": "base",
+			"description": "A base configuration for other presets to derive from.",
+			"hidden": true,
+
+			"binaryDir": "${sourceDir}/build",
+			"generator": "Ninja",
+			"toolchainFile": "${sourceDir}/lib/nxp/core/tools/cmake_toolchain_files/armgcc.cmake",
+
+			"cacheVariables": {
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "YES"
+			}
+
+		},
+		{
+			"name": "debug",
+			"description": "Debug configuration.",
+			"inherits": "base",
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
+			"name": "release",
+			"description": "Release configuration.",
+			"inherits": "base",
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release"
+			}
+		},
+		{
+			"name": "release-with-debug-info",
+			"description": "Release configuration with debug symbols (unstripped)",
+			"inherits": "release",
+			"hidden": false,
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "RelWithDebInfo"
+			}
+		}
+		
+	],
+
+	"buildPresets": [
+		{
+			"name": "debug",
+			"description": "Debug build",
+			"configurePreset": "debug"
+		},
+		{
+			"name": "release",
+			"description": "Release build",
+			"configurePreset": "release"
+		},
+		{
+			"name": "release-with-debug-info",
+			"description": "Release build with debug info",
+			"configurePreset": "release-with-debug-info"
+		}
+	]
+
+
+}
