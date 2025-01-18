@@ -25,6 +25,7 @@ set(COMMON_C_FLAGS " \
     -DSDK_DELAY_USE_DWT \
     -fdata-sections \
     -ffunction-sections \
+    -fdiagnostics-color \
     -fno-builtin \
     -fno-common \
     -mapcs \
@@ -45,6 +46,7 @@ set(COMMON_CXX_FLAGS " \
     -DMCUXPRESSO_SDK \
     -fdata-sections \
     -ffunction-sections \
+    -fdiagnostics-color \
     -fno-builtin \
     -fno-common \
     -fno-exceptions \
@@ -63,6 +65,7 @@ set(COMMON_CXX_FLAGS " \
 set(COMMON_LINKER_FLAGS " \
     -fdata-sections \
     -ffunction-sections \
+    -fdiagnostics-color \
     -fno-builtin \
     -fno-common \
     -mapcs \
