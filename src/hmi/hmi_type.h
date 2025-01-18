@@ -1,6 +1,4 @@
-#ifndef HMI_TYPE_H
-#define HMI_TYPE_H
-
+#pragma once
 #include <stdint.h>
 
 #include "hmi_shared_state_model.h"
@@ -46,4 +44,3 @@ void update_hmi_enco_state ( enco_scan_model_t *scan_model, enco_state_model_t *
 void update_hmi_pb_state ( pb_scan_model_t *pb_scan, pb_state_model_t *pb_state );
 void update_hmi_pot_state ( void );
 
-#endif

@@ -1,6 +1,3 @@
-#ifndef SDMA_H
-#define SDMA_H
-
+#pragma once
 void init_sdma ( void );
 
-#endif

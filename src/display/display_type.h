@@ -1,6 +1,4 @@
-#ifndef DISPLAY_TYPE_H
-#define DISPLAY_TYPE_H
-
+#pragma once
 #include <stdint.h>
 
 typedef enum {
@@ -32,4 +30,3 @@ void pack_display_buffer ( uint32_t *in_pixels, uint32_t *out_pixels );
 // SSD Type-Specific routines
 void reset_display ( void );
 void shutdown_display ( void );
-#endif // DISPLAY_TYPE_H

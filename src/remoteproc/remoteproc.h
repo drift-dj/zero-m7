@@ -10,8 +10,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef REMOTEPROC_H
-#define REMOTEPROC_H
+#pragma once
 
 #include <stdint.h>
 
@@ -360,4 +359,3 @@ struct fw_rsc_vendor {
 }
 #endif
 
-#endif /* REMOTEPROC_H_ */

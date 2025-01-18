@@ -1,6 +1,4 @@
-#ifndef HMI_SHARED_STATE_MODEL_H
-#define HMI_SHARED_STATE_MODEL_H
-
+#pragma once
 #include <stdint.h>
 
 // Model structure for shared HMI state
@@ -100,4 +98,3 @@ typedef struct {
     pb_state_model_t fn_3_state;
 } hmi_shared_state_model_t;
 
-#endif

@@ -8,8 +8,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef RPMSG_CONFIG_H_
-#define RPMSG_CONFIG_H_
+#pragma once
 
 /*!
  * @addtogroup config
@@ -83,4 +82,3 @@
 #define RL_DEBUG_CHECK_BUFFERS ( 0 )
 //@}
 
-#endif /* RPMSG_CONFIG_H_ */

@@ -4,8 +4,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
-#ifndef _FSL_IOMUXC_H_
-#define _FSL_IOMUXC_H_
+#pragma once
 
 #include "fsl_common.h"
 
@@ -733,4 +732,3 @@ static inline void IOMUXC_SetPinConfig ( uintptr_t muxRegister, uint32_t muxMode
 
 /*! @}*/
 
-#endif /* _FSL_IOMUXC_H_ */

@@ -1,6 +1,4 @@
-#ifndef SSD1322_H
-#define SSD1322_H
-
+#pragma once
 #ifdef DISPLAY_SSD1322
 
 #define SSD1322_LCDWIDTH   128
@@ -44,4 +42,3 @@
 
 #endif // DISPLAY_SSD1322
 
-#endif // SSD1322_H

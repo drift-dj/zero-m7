@@ -11,8 +11,7 @@
 /* This file populates resource table for BM remote
  * for use by the Linux Master */
 
-#ifndef RSC_TABLE_H_
-#define RSC_TABLE_H_
+#pragma once
 
 #include <remoteproc.h>
 #include <stddef.h>
@@ -48,4 +47,3 @@ void copyResourceTable ( void );
 }
 #endif
 
-#endif /* RSC_TABLE_H_ */
