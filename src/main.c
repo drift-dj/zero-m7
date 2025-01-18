@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#include "nxp/core/boards/evkmimx8mn/clock_config.h"
+#include "nxp/core/boards/evkmimx8mn/board.h"
 #include "pin_mux.h"
-#include "clock_config.h"
-#include "board.h"
 #include "fsl_debug_console.h"
 
 #include "rpmsg_lite.h"

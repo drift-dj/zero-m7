@@ -11,7 +11,7 @@
 /* This file populates resource table for BM remote
  * for use by the Linux Master */
 
-#include "board.h"
+#include "nxp/core/boards/evkmimx8mn/board.h"
 #include "rsc_table.h"
 #include "rpmsg_lite.h"
 #include <string.h>

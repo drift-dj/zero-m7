@@ -53,7 +53,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 # Source Code Files
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_sources(${TARGET_NAME} PRIVATE
-	# project
+	# Zero Project Sources
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"
 	"${CMAKE_SOURCE_DIR}/src/hmi/hmi_state_enco.c"
@@ -65,15 +65,16 @@ target_sources(${TARGET_NAME} PRIVATE
 	"${CMAKE_SOURCE_DIR}/src/pin_mux.h"
 	"${CMAKE_SOURCE_DIR}/src/remoteproc/rsc_table.c"
 	"${CMAKE_SOURCE_DIR}/src/sdma/sdma.c"
-   
-   # nxp sdk
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/board.c"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/clock_config.c"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/devices/MIMX8MN5/drivers/fsl_iomuxc.h"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/ecspi/fsl_ecspi.c"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/ecspi/fsl_ecspi_sdma.c"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/mu/fsl_mu.c"
-   "${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/sdma/fsl_sdma.c"
+
+	   
+	# NXP SDK Sources - these have been modified for use with Zero, 
+	# but remain in the NXP SDK library directory to utilise the existing NXP CMake project files.
+
+	# Note - if you need to add NXP driver sources then you use the appropriate config
+	# option in cmake/nxp_config.cmake, for example `set(CONFIG_USE_driver_common true)`
+
+	"${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/board.c"
+  "${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/clock_config.c"
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
@@ -83,17 +84,11 @@ target_include_directories(${TARGET_NAME} PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
 	"${CMAKE_SOURCE_DIR}/src/display"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322"
-	# "${CMAKE_SOURCE_DIR}/src/gpio"
+	"${CMAKE_SOURCE_DIR}/src/gpio"
 	"${CMAKE_SOURCE_DIR}/src/hmi"
 	"${CMAKE_SOURCE_DIR}/src/remoteproc"
 
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/common"
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/ecspi"
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/mu"
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/drivers/sdma"
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn"
-   	"${CMAKE_SOURCE_DIR}/lib/nxp/core/devices/MIMX8MN5"
-	"${CMAKE_SOURCE_DIR}/lib/nxp/core/devices/MIMX8MN5/drivers"
+	"${CMAKE_SOURCE_DIR}/lib"
 )
 
 # ------------------------------------------------------------------------------

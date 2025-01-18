@@ -9,7 +9,7 @@
 #ifndef _PIN_MUX_H_
 #define _PIN_MUX_H_
 
-#include "board.h"
+#include "nxp/core/boards/evkmimx8mn/board.h"
 
 /***********************************************************************************************************************
  * Definitions
