@@ -24,3 +24,12 @@ The build system expects the following environment variables to be set:
 
 `export ARMGCC_DIR=/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools`
 
+**VS-Code**
+
+The environment variables can also be set in the vscode user settings .json file, for example:
+
+```json
+    "cmake.environment": {
+        "ARMGCC_DIR": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools"
+    }
+```
