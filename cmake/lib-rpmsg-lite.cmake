@@ -15,6 +15,7 @@ target_sources(${TARGET_NAME} PRIVATE
 )
 
 target_include_directories(${TARGET_NAME} PRIVATE
+   ${CMAKE_SOURCE_DIR}/src/remoteproc
    ${rpmsg-lite_SOURCE_DIR}/lib/include
    ${rpmsg-lite_SOURCE_DIR}/lib/include/environment/bm
    ${rpmsg-lite_SOURCE_DIR}/lib/include/platform/imx8mn_m7
