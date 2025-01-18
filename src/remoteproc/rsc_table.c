@@ -11,17 +11,17 @@
 /* This file populates resource table for BM remote
  * for use by the Linux Master */
 
-#include "nxp/core/boards/evkmimx8mn/board.h"
 #include "rsc_table.h"
+#include "nxp/core/boards/evkmimx8mn/board.h"
 #include "rpmsg_lite.h"
 #include <string.h>
 
 #define NUM_VRINGS 0x02
 
 /* Place resource table in special ELF section */
-#if defined(__ARMCC_VERSION) || defined(__GNUC__)
-__attribute__((section(".resource_table")))
-#elif defined(__ICCARM__)
+#if defined( __ARMCC_VERSION ) || defined( __GNUC__ )
+__attribute__ (( section ( ".resource_table" ) ))
+#elif defined( __ICCARM__ )
 #pragma location = ".resource_table"
 #else
 #error Compiler not supported!
@@ -35,43 +35,37 @@ const struct remote_resource_table resources = {
     NO_RESOURCE_ENTRIES,
     /* reserved fields */
     {
-        0,
-        0,
-    },
+     0, 0,
+     },
 
     /* Offsets of rsc entries */
     // {
     //     offsetof(struct remote_resource_table, user_vdev),
     // },
     {
-        20,
-    },
+     20, },
 
     /* SRTM virtio device entry */
     {
-        RSC_VDEV,
-        7,
-        0,
-        RSC_VDEV_FEATURE_NS,
-        0,
-        0,
-        0,
-        NUM_VRINGS,
-        {0, 0},
-    },
+     RSC_VDEV, 7,
+     0, RSC_VDEV_FEATURE_NS,
+     0, 0,
+     0, NUM_VRINGS,
+     { 0, 0 },
+     },
 
     /* Vring rsc entry - part of vdev rsc entry */
-    {VDEV0_VRING_BASE, VRING_ALIGN, RL_BUFFER_COUNT, 0, 0},
-    {VDEV0_VRING_BASE + VRING_SIZE, VRING_ALIGN, RL_BUFFER_COUNT, 1, 0},
+    { VDEV0_VRING_BASE, VRING_ALIGN, RL_BUFFER_COUNT, 0, 0 },
+    { VDEV0_VRING_BASE + VRING_SIZE, VRING_ALIGN, RL_BUFFER_COUNT, 1, 0 },
 };
 
-void copyResourceTable(void)
+void copyResourceTable ( void )
 {
     /*
      * Resource table should be copied to VDEV0_VRING_BASE + RESOURCE_TABLE_OFFSET.
      * VDEV0_VRING_BASE is temperorily kept for backward compatibility, will be
      * removed in future release
      */
-    memcpy((void *)VDEV0_VRING_BASE, &resources, sizeof(resources));
-    memcpy((void *)(VDEV0_VRING_BASE + RESOURCE_TABLE_OFFSET), &resources, sizeof(resources));
+    memcpy ( ( void * )VDEV0_VRING_BASE, &resources, sizeof ( resources ) );
+    memcpy ( ( void * )( VDEV0_VRING_BASE + RESOURCE_TABLE_OFFSET ), &resources, sizeof ( resources ) );
 }

@@ -27,7 +27,7 @@
 /*! @name Driver version */
 /*@{*/
 /*! @brief IOMUXC driver version 2.0.1. */
-#define FSL_IOMUXC_DRIVER_VERSION (MAKE_VERSION(2, 0, 1))
+#define FSL_IOMUXC_DRIVER_VERSION ( MAKE_VERSION ( 2, 0, 1 ) )
 /*@}*/
 
 /*!
@@ -668,7 +668,7 @@
 
 /*@}*/
 
-#if defined(__cplusplus)
+#if defined( __cplusplus )
 extern "C" {
 #endif /*__cplusplus */
 
@@ -692,19 +692,14 @@ extern "C" {
  * @param configRegister The config register_
  * @param inputOnfield   The pad->module input inversion_
  */
-static inline void IOMUXC_SetPinMux(uintptr_t muxRegister,
-                                    uint32_t muxMode,
-                                    uintptr_t inputRegister,
-                                    uint32_t inputDaisy,
-                                    uintptr_t configRegister,
-                                    uint32_t inputOnfield)
+static inline void IOMUXC_SetPinMux ( uintptr_t muxRegister, uint32_t muxMode, uintptr_t inputRegister,
+                                      uint32_t inputDaisy, uintptr_t configRegister, uint32_t inputOnfield )
 {
-    *((volatile uint32_t *)muxRegister) =
-        IOMUXC_SW_MUX_CTL_PAD_MUX_MODE(muxMode) | IOMUXC_SW_MUX_CTL_PAD_SION(inputOnfield);
+    *( ( volatile uint32_t * )muxRegister ) =
+        IOMUXC_SW_MUX_CTL_PAD_MUX_MODE ( muxMode ) | IOMUXC_SW_MUX_CTL_PAD_SION ( inputOnfield );
 
-    if (inputRegister)
-    {
-        *((volatile uint32_t *)inputRegister) = IOMUXC_SELECT_INPUT_DAISY(inputDaisy);
+    if ( inputRegister ) {
+        *( ( volatile uint32_t * )inputRegister ) = IOMUXC_SELECT_INPUT_DAISY ( inputDaisy );
     }
 }
 /*!
@@ -723,21 +718,16 @@ static inline void IOMUXC_SetPinMux(uintptr_t muxRegister,
  * @param configRegister The config register_
  * @param configValue    The pin config value_
  */
-static inline void IOMUXC_SetPinConfig(uintptr_t muxRegister,
-                                       uint32_t muxMode,
-                                       uintptr_t inputRegister,
-                                       uint32_t inputDaisy,
-                                       uintptr_t configRegister,
-                                       uint32_t configValue)
+static inline void IOMUXC_SetPinConfig ( uintptr_t muxRegister, uint32_t muxMode, uintptr_t inputRegister,
+                                         uint32_t inputDaisy, uintptr_t configRegister, uint32_t configValue )
 {
-    if (configRegister)
-    {
-        *((volatile uint32_t *)configRegister) = configValue;
+    if ( configRegister ) {
+        *( ( volatile uint32_t * )configRegister ) = configValue;
     }
 }
 /*@}*/
 
-#if defined(__cplusplus)
+#if defined( __cplusplus )
 }
 #endif /*__cplusplus */
 

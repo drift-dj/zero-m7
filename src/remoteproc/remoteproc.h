@@ -24,7 +24,7 @@ extern "C" {
 #define RPROC_MAX_NAME_LEN 32
 
 /* IAR ARM build tools */
-#if defined(__ICCARM__)
+#if defined( __ICCARM__ )
 
 #ifndef METAL_PACKED_BEGIN
 #define METAL_PACKED_BEGIN __packed
@@ -35,25 +35,25 @@ extern "C" {
 #endif
 
 /* GNUC */
-#elif defined(__GNUC__)
+#elif defined( __GNUC__ )
 
 #ifndef METAL_PACKED_BEGIN
 #define METAL_PACKED_BEGIN
 #endif
 
 #ifndef METAL_PACKED_END
-#define METAL_PACKED_END __attribute__((__packed__))
+#define METAL_PACKED_END __attribute__ (( __packed__ ))
 #endif
 
 /* ARMCC */
-#elif defined(__CC_ARM) || defined(__ARMCC_VERSION)
+#elif defined( __CC_ARM ) || defined( __ARMCC_VERSION )
 
 #ifndef METAL_PACKED_BEGIN
-#define METAL_PACKED_BEGIN _Pragma("pack(1U)")
+#define METAL_PACKED_BEGIN _Pragma ( "pack(1U)" )
 #endif
 
 #ifndef METAL_PACKED_END
-#define METAL_PACKED_END _Pragma("pack()")
+#define METAL_PACKED_END _Pragma ( "pack()" )
 #endif
 
 #else
@@ -89,12 +89,11 @@ extern "C" {
  * each of which begins with a resource entry header (as described below).
  */
 METAL_PACKED_BEGIN
-struct resource_table
-{
+struct resource_table {
     uint32_t ver;
     uint32_t num;
-    uint32_t reserved[2];
-    uint32_t offset[0];
+    uint32_t reserved [ 2 ];
+    uint32_t offset [ 0 ];
 } METAL_PACKED_END;
 
 /**
@@ -107,10 +106,9 @@ struct resource_table
  * this header, and it should be parsed according to the resource type.
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_hdr
-{
+struct fw_rsc_hdr {
     uint32_t type;
-    uint8_t data[0];
+    uint8_t data [ 0 ];
 } METAL_PACKED_END;
 
 /**
@@ -135,8 +133,7 @@ struct fw_rsc_hdr
  * check the validity of an index before the lookup table is accessed, so
  * please update it as needed.
  */
-enum fw_resource_type
-{
+enum fw_resource_type {
     RSC_CARVEOUT     = 0,
     RSC_DEVMEM       = 1,
     RSC_TRACE        = 2,
@@ -193,15 +190,14 @@ enum fw_resource_type
  * (mainly for debugging purposes).
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_carveout
-{
+struct fw_rsc_carveout {
     uint32_t type;
     uint32_t da;
     uint32_t pa;
     uint32_t len;
     uint32_t flags;
     uint32_t reserved;
-    uint8_t name[RPROC_MAX_NAME_LEN];
+    uint8_t name [ RPROC_MAX_NAME_LEN ];
 } METAL_PACKED_END;
 
 /**
@@ -234,15 +230,14 @@ struct fw_rsc_carveout
  * access to physical addresses that are outside those ranges.
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_devmem
-{
+struct fw_rsc_devmem {
     uint32_t type;
     uint32_t da;
     uint32_t pa;
     uint32_t len;
     uint32_t flags;
     uint32_t reserved;
-    uint8_t name[RPROC_MAX_NAME_LEN];
+    uint8_t name [ RPROC_MAX_NAME_LEN ];
 } METAL_PACKED_END;
 
 /**
@@ -262,13 +257,12 @@ struct fw_rsc_devmem
  * user via debugfs entries (called trace0, trace1, etc..).
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_trace
-{
+struct fw_rsc_trace {
     uint32_t type;
     uint32_t da;
     uint32_t len;
     uint32_t reserved;
-    uint8_t name[RPROC_MAX_NAME_LEN];
+    uint8_t name [ RPROC_MAX_NAME_LEN ];
 } METAL_PACKED_END;
 
 /**
@@ -289,8 +283,7 @@ struct fw_rsc_trace
  * dynamically allocation of the vring's device address is supported.
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_vdev_vring
-{
+struct fw_rsc_vdev_vring {
     uint32_t da;
     uint32_t align;
     uint32_t num;
@@ -334,8 +327,7 @@ struct fw_rsc_vdev_vring
  * spec). the size of the config space is specified by @config_len.
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_vdev
-{
+struct fw_rsc_vdev {
     uint32_t type;
     uint32_t id;
     uint32_t notifyid;
@@ -344,8 +336,8 @@ struct fw_rsc_vdev
     uint32_t config_len;
     uint8_t status;
     uint8_t num_of_vrings;
-    uint8_t reserved[2];
-    struct fw_rsc_vdev_vring vring[0];
+    uint8_t reserved [ 2 ];
+    struct fw_rsc_vdev_vring vring [ 0 ];
 } METAL_PACKED_END;
 
 /**
@@ -359,8 +351,7 @@ struct fw_rsc_vdev
  * such as vdevs, vrings.
  */
 METAL_PACKED_BEGIN
-struct fw_rsc_vendor
-{
+struct fw_rsc_vendor {
     uint32_t type;
     uint32_t len;
 } METAL_PACKED_END;
