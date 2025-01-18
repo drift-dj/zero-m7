@@ -1,0 +1,41 @@
+BasedOnStyle: LLVM
+AlignArrayOfStructures: Right
+AlignConsecutiveAssignments:
+  Enabled: true
+AlignConsecutiveBitFields:
+  Enabled: true
+AlignConsecutiveDeclarations:
+  Enabled: false
+AlignConsecutiveMacros:
+  Enabled: true
+  AlignFunctionPointers: true
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+AlignEscapedNewlines: LeftWithLastLine
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: true
+AlwaysBreakBeforeMultilineStrings: true
+BreakArrays: false
+BreakBeforeBraces: Linux
+BreakBeforeConceptDeclarations: Allowed
+ColumnLimit: 120
+IndentCaseBlocks: true
+IndentCaseLabels: true
+InsertNewlineAtEOF: true
+SpaceBeforeParens: Always
+SpaceBeforeSquareBrackets: true
+SpaceInEmptyBlock: true
+SpacesInParens: Custom
+SpacesInParensOptions:
+  ExceptDoubleParentheses: true
+  InConditionalStatements: true
+  InCStyleCasts: true
+  InEmptyParentheses: true
+  Other: true
+SpacesInSquareBrackets: true
+KeepEmptyLinesAtEOF: false
+IndentWidth: 4
+TabWidth: 1
+UseTab: Never
