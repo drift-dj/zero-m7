@@ -1,0 +1,35 @@
+{
+	"Source template": {
+			"description": "C source file template",
+			"prefix": "ctemplate",
+			"isFileTemplate": true,
+			"scope": "c,cpp",
+			"body": [
+					"/* ",
+					" * Copyright (c), ($CURRENT_YEAR) Drift DJ Industries",
+					" * All rights reserved.",
+					" */",
+					"",
+					"$0",
+					"",
+			],
+	},
+	"Header template": {
+			"description": "C header file template",
+			"prefix": "htemplate",
+			"isFileTemplate": true,
+			"scope": "c,cpp",
+			"body": [
+				"/* ",
+				" * Copyright (c), ($CURRENT_YEAR) Drift DJ Industries",
+				" * All rights reserved.",
+				" */",
+				"",
+				"#pragma once",
+				"",
+				"$0",
+				"",
+			],
+	}
+	
+}
