@@ -136,7 +136,7 @@ int main ( void )
     // This is super-async, so loop for 10 seconds before timing out.
     int boot_sentinel_counter = 0;
     while ( !boot_sentinel ) {
-        // PRINTF( "boot_sentinel: %d\n\r" );
+        PRINTF( "boot_sentinel: %d\n\r", boot_sentinel );
         if ( boot_sentinel_counter++ > 10 ) {
             // Boot sentinel wait has timed out - show sad face and hang
             PRINTF ( "M7 timed-out waiting for boot sentinel\n\r" );
@@ -213,7 +213,7 @@ int main ( void )
         // (Note that this is async w/HMI scan cycle and will happen
         // at set display frame rate (~50-100Hz))
         if ( update_display_req ) {
-            PRINTF ( "\n\r" );
+            PRINTF ( "upd_req\n\r" );
             update_display_req = false;
             update_display ( );
         }

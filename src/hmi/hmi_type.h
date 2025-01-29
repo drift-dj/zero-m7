@@ -23,13 +23,7 @@ typedef enum {
     PB_SW_5_NAV,
 } hmi_pb_scan_t;
 
-typedef struct {
-    hmi_pb_scan_t pb_name;
-    bool pb_val;
-} pb_scan_model_t;
-
 extern enco_scan_model_t *e_scans [ 8 ];
-extern pb_scan_model_t *pb_scans [ 6 ];
 
 // HMI state model alloc'd against internal memory.
 extern hmi_shared_state_model_t *local_hmi_state_model;
@@ -39,8 +33,3 @@ extern hmi_shared_state_model_t *shared_hmi_state_model;
 void init_hmi ( void );
 void scan_hmi ( void );
 void flush_hmi ( void );
-
-void update_hmi_enco_state ( enco_scan_model_t *scan_model, enco_state_model_t *state_model );
-void update_hmi_pb_state ( pb_scan_model_t *pb_scan, pb_state_model_t *pb_state );
-void update_hmi_pot_state ( void );
-
