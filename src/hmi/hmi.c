@@ -27,10 +27,10 @@ typedef enum {
 } hmi_mux_addr_enco_t;
 
 enco_scan_model_t *e_scans [ 8 ];
-pb_scan_model_t *pb_scans [ 6 ];
 
 hmi_shared_state_model_t *local_hmi_state_model;
 hmi_shared_state_model_t *shared_hmi_state_model;
+int hmi_model_cur_timeslice;
 
 static int a_vals [ 8 ];
 static int b_vals [ 8 ];
@@ -39,6 +39,7 @@ static int quad_mat [ 16 ] = { 0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 
 
 void _sample_mux_addr ( int addr );
 void _update_quad_state ( hmi_mux_addr_enco_t ae_map );
+void _reset_hmi_model_timeslices( void );
 
 void init_hmi ( void )
 {
@@ -69,22 +70,17 @@ void init_hmi ( void )
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO15_GPIO1_IO15, 0U );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_SW, &input_config );
 
-    // Prep model states
-    for ( int i = 0; i < 8; i++ ) { e_scans [ i ] = calloc ( 1, sizeof ( enco_scan_model_t ) ); }
-    for ( int i = 0; i < 6; i++ ) {
-        pb_scans [ i ]          = calloc ( 1, sizeof ( pb_scan_model_t ) );
-        pb_scans [ i ]->pb_name = i; // Set name to hmi_pb_scan_t enum val;
-    }
-
+    // Prep state model
     local_hmi_state_model = calloc ( 1, sizeof ( hmi_shared_state_model_t ) );
+
+    // Set state model timeslices to empty
+    _reset_hmi_model_timeslices( );
 }
 
 void scan_hmi ( void )
 {
     // Cycle thru mux addresses (0-7), capturing values
     for ( int i = 0; i < 8; i++ ) {
-        // Note that each execution of _sample_mux_addr() includes
-        // a ~5uSec delay to let voltages settle - this is a slow loop.
         _sample_mux_addr ( i );
     }
     // Run quadrature algorithm on encoder values
@@ -94,69 +90,52 @@ void scan_hmi ( void )
     _update_quad_state ( HMI_MUX_6_ENCO_4_T2 );
     _update_quad_state ( HMI_MUX_0_ENCO_5_T3 );
 
-    // Capture pushbutton values
-    e_scans [ HMI_MUX_2_ENCO_1_VOL ]->pb_val = sw_vals [ HMI_MUX_2_ENCO_1_VOL ];
-    e_scans [ HMI_MUX_1_ENCO_2_JOG ]->pb_val = sw_vals [ HMI_MUX_1_ENCO_2_JOG ];
-    e_scans [ HMI_MUX_4_ENCO_3_T1 ]->pb_val  = sw_vals [ HMI_MUX_4_ENCO_3_T1 ];
-    e_scans [ HMI_MUX_6_ENCO_4_T2 ]->pb_val  = sw_vals [ HMI_MUX_6_ENCO_4_T2 ];
-    e_scans [ HMI_MUX_0_ENCO_5_T3 ]->pb_val  = sw_vals [ HMI_MUX_0_ENCO_5_T3 ];
-
-    pb_scans [ PB_SW_0_HOTCUE ]->pb_val = a_vals [ 7 ];
-    pb_scans [ PB_SW_1_PLAY ]->pb_val   = b_vals [ 7 ];
-    pb_scans [ PB_SW_2_FN_1 ]->pb_val   = a_vals [ 3 ];
-    pb_scans [ PB_SW_3_FN_2 ]->pb_val   = b_vals [ 3 ];
-    pb_scans [ PB_SW_4_FN_3 ]->pb_val   = sw_vals [ 3 ];
-    pb_scans [ PB_SW_5_NAV ]->pb_val    = sw_vals [ 7 ];
+    // Update instantaneous PB states
+    shared_hmi_state_model->out_pb_state    = !(sw_vals[ HMI_MUX_2_ENCO_1_VOL ]);
+    shared_hmi_state_model->jog_pb_state    = !(sw_vals[ HMI_MUX_1_ENCO_2_JOG ]);
+    shared_hmi_state_model->tone_1_pb_state = !(sw_vals[ HMI_MUX_4_ENCO_3_T1 ]);
+    shared_hmi_state_model->tone_2_pb_state = !(sw_vals[ HMI_MUX_6_ENCO_4_T2 ]);
+    shared_hmi_state_model->tone_3_pb_state = !(sw_vals[ HMI_MUX_0_ENCO_5_T3 ]);
+    shared_hmi_state_model->hotcue_pb_state = !(a_vals [ 7 ]);
+    shared_hmi_state_model->play_pb_state   =  !(b_vals [ 7 ]);
+    shared_hmi_state_model->fn_1_pb_state   = !(a_vals [ 3 ]);
+    shared_hmi_state_model->fn_2_pb_state   = !(b_vals [ 3 ]);
+    shared_hmi_state_model->fn_3_pb_state   = !(sw_vals [ 3 ]);
+    shared_hmi_state_model->nav_pb_state    = !(sw_vals [ 7 ]);
+    
     // Capture a pot value (one at a time since it's a slow transaction)
-    // xxx
+    // This may need to move outside the scan cycle if it's too slow
+    // Could become a DMA script in the DMA core
+    // shared_hmi_state_model->fade_x_state    = xxx;
+    // start DMA write/read cycle for next pot
+
+    // Capture enco updates at the current timeslice
+    shared_hmi_state_model->out_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval;
+    e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval = 0;
+    shared_hmi_state_model->jog_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval;
+    e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval = 0;
+    shared_hmi_state_model->tone_1_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval;
+    e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval = 0;
+    shared_hmi_state_model->tone_2_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval;
+    e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval = 0;
+    shared_hmi_state_model->tone_3_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval;
+    e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval = 0;
+
+    // Increment current timeslice, constrain to bounds of timeslice array index
+    hmi_model_cur_timeslice++;
+    if( hmi_model_cur_timeslice == HMI_MODEL_TIMESLICE_COUNT ) {
+        hmi_model_cur_timeslice = HMI_MODEL_TIMESLICE_COUNT-1;
+    }
 }
 
 void flush_hmi ( void )
 {
-    PRINTF ( "flush_hmi\n\r" );
-    // Update state machines
-    update_hmi_enco_state ( e_scans [ HMI_MUX_0_ENCO_5_T3 ], &local_hmi_state_model->tone_3_state );
-    update_hmi_enco_state ( e_scans [ HMI_MUX_1_ENCO_2_JOG ], &local_hmi_state_model->jog_state );
-    update_hmi_enco_state ( e_scans [ HMI_MUX_2_ENCO_1_VOL ], &local_hmi_state_model->out_state );
-    update_hmi_enco_state ( e_scans [ HMI_MUX_4_ENCO_3_T1 ], &local_hmi_state_model->tone_1_state );
-    update_hmi_enco_state ( e_scans [ HMI_MUX_6_ENCO_4_T2 ], &local_hmi_state_model->tone_2_state );
-
-    update_hmi_pb_state ( pb_scans [ PB_SW_0_HOTCUE ], &local_hmi_state_model->hotcue_state );
-    update_hmi_pb_state ( pb_scans [ PB_SW_1_PLAY ], &local_hmi_state_model->play_state );
-    update_hmi_pb_state ( pb_scans [ PB_SW_2_FN_1 ], &local_hmi_state_model->fn_1_state );
-    update_hmi_pb_state ( pb_scans [ PB_SW_3_FN_2 ], &local_hmi_state_model->fn_2_state );
-    update_hmi_pb_state ( pb_scans [ PB_SW_4_FN_3 ], &local_hmi_state_model->fn_3_state );
-    update_hmi_pb_state ( pb_scans [ PB_SW_5_NAV ], &local_hmi_state_model->nav_state );
-
-    update_hmi_pot_state ( );
-
+    // PRINTF ( "flush_hmi\n\r" );
     // Copy updated state over to A-Core shared mem
     memcpy ( shared_hmi_state_model, local_hmi_state_model, sizeof ( hmi_shared_state_model_t ) );
 
-    // Dump state to console
-    // PRINTF( "pb:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d\n\r",
-    //     pb_scans[ PB_SW_0_HOTCUE ]->pb_val,
-    //     pb_scans[ PB_SW_1_PLAY ]->pb_val,
-    //     pb_scans[ PB_SW_2_FN_1 ]->pb_val,
-    //     pb_scans[ PB_SW_3_FN_2 ]->pb_val,
-    //     pb_scans[ PB_SW_4_FN_3 ]->pb_val,
-    //     pb_scans[ PB_SW_5_NAV ]->pb_val,
-    //     e_scans[ HMI_MUX_2_ENCO_1_VOL ]->pb_val,
-    //     e_scans[ HMI_MUX_1_ENCO_2_JOG ]->pb_val,
-    //     e_scans[ HMI_MUX_4_ENCO_3_T1 ]->pb_val,
-    //     e_scans[ HMI_MUX_6_ENCO_4_T2 ]->pb_val );
-
-    // PRINTF( "loc_stat n:%d p:%d f1:%d f3:%d\n\r",
-    //     local_hmi_state_model->out_state.current_event,
-    //     local_hmi_state_model->play_state.current_event,
-    //     local_hmi_state_model->fn_1_state.current_event,
-    //     local_hmi_state_model->nav_state.current_event );
-
-    // PRINTF( "shr_stat n:%d p:%d f1:%d f3:%d\n\r",
-    //     shared_hmi_state_model->out_state.current_event,
-    //     shared_hmi_state_model->play_state.current_event,
-    //     shared_hmi_state_model->fn_1_state.current_event,
-    //     shared_hmi_state_model->nav_state.current_event );
+    // Reset model timeslice values to empty, reset current timeslice
+    _reset_hmi_model_timeslices( );
 }
 
 void _sample_mux_addr ( int addr )
@@ -178,4 +157,18 @@ void _update_quad_state ( hmi_mux_addr_enco_t ae_map )
     e_scans [ ae_map ]->cursam = a_vals [ ae_map ] * 2 + b_vals [ ae_map ];
     e_scans [ ae_map ]->upval += quad_mat [ e_scans [ ae_map ]->presam * 4 + e_scans [ ae_map ]->cursam ];
     e_scans [ ae_map ]->presam = e_scans [ ae_map ]->cursam;
+}
+
+// Reset current timeslice
+// Set all timeslice values to 'no data' state (int8_max)
+void _reset_hmi_model_timeslices( void ) {
+    hmi_model_cur_timeslice = 0;
+    int i;
+    for( i=0;i<HMI_MODEL_TIMESLICE_COUNT;i++ ){ 
+        local_hmi_state_model->out_state[i]=INT8_MAX;
+        local_hmi_state_model->jog_state[i]=INT8_MAX;
+        local_hmi_state_model->tone_1_state[i]=INT8_MAX;
+        local_hmi_state_model->tone_2_state[i]=INT8_MAX;
+        local_hmi_state_model->tone_3_state[i]=INT8_MAX;
+    };
 }

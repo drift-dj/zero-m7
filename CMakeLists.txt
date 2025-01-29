@@ -56,9 +56,6 @@ target_sources(${TARGET_NAME} PRIVATE
 	# Zero Project Sources
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"
-	"${CMAKE_SOURCE_DIR}/src/hmi/hmi_state_enco.c"
-	"${CMAKE_SOURCE_DIR}/src/hmi/hmi_state_pb.c"
-	"${CMAKE_SOURCE_DIR}/src/hmi/hmi_state_pot.c"
 	"${CMAKE_SOURCE_DIR}/src/hmi/hmi.c"
 	"${CMAKE_SOURCE_DIR}/src/main.c"
 	"${CMAKE_SOURCE_DIR}/src/pin_mux.c"
