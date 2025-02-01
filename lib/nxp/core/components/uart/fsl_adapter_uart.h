@@ -811,6 +811,28 @@ hal_uart_status_t HAL_UartEnterLowpower(hal_uart_handle_t handle);
  */
 hal_uart_status_t HAL_UartExitLowpower(hal_uart_handle_t handle);
 
+/**
+ * @brief Checks if there is data available to be read from UART
+ *
+ * @return Returns 1 if there is data available in the UART receive buffer,
+ *         Returns 0 if the receive buffer is empty
+ *
+ * This function checks the UART receive buffer status to determine if new data
+ * has been received and is available to be read.
+ */
+bool HAL_UartHasRxData(hal_uart_handle_t handle);
+
+/**
+ * @brief Checks if there is data in the UART transmit buffer
+ *
+ * @return bool Returns true if there is data in the UART transmit buffer,
+ *              false otherwise
+ *
+ * @note This function checks the TXRDY bit in the UART status register
+ *       to determine if the transmit buffer is ready to accept new data
+ */
+bool HAL_UartIsTxIdle(hal_uart_handle_t handle);
+
 #if (defined(UART_ADAPTER_NON_BLOCKING_MODE) && (UART_ADAPTER_NON_BLOCKING_MODE > 0U))
 /*!
  * @brief UART IRQ handle function.

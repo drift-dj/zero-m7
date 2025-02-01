@@ -1,4 +1,5 @@
-FetchContent_Declare(rpmsg-lite
+FetchContent_Declare(
+   rpmsg-lite
    GIT_REPOSITORY https://github.com/nxp-mcuxpresso/rpmsg-lite.git
    GIT_TAG        v5.1.2
 )

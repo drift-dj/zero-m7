@@ -12,6 +12,7 @@
 #include "fsl_debug_console.h"
 #include "nxp/core/boards/evkmimx8mn/board.h"
 #include "nxp/core/boards/evkmimx8mn/clock_config.h"
+#include "mri/core/mri.h"
 #include "pin_mux.h"
 
 #include "rpmsg_lite.h"
@@ -135,6 +136,7 @@ int main ( void )
     // launch boot_util which will check-in over rpmsg with "bs\0" - boot sentinel.
     // This is super-async, so loop for 10 seconds before timing out.
     int boot_sentinel_counter = 0;
+    
     while ( !boot_sentinel ) {
         PRINTF( "boot_sentinel: %d\n\r", boot_sentinel );
         if ( boot_sentinel_counter++ > 10 ) {
@@ -146,6 +148,11 @@ int main ( void )
         // No boot sentinel yet, wait 1 sec then check again.
         SDK_DelayAtLeastUs ( 1000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
     }
+
+#ifdef MRI_DEBUGGER_ENABLE
+    // Enable MRI debugging monitor
+    mriInit("0");
+#endif
 
     // boot_util has checked in - Linux has booted and inittab is executing.
     // Assume Linux on A-Core is high-functioning - go operational.

@@ -187,6 +187,20 @@ status_t DbgConsole_EnterLowpower(void);
  */
 status_t DbgConsole_ExitLowpower(void);
 
+/*!
+ * @brief Checks if there is any received data in debug console buffer.
+ *
+ * @return true if there is data in receive buffer, false otherwise.
+ */
+bool DbgConsole_RxHasData(void);
+
+/*!
+ * @brief Checks if debug console transmitter is idle.
+ *
+ * @return true if transmitter is idle, false otherwise. 
+ */
+bool DbgConsole_TxIsIdle(void);
+
 #else
 /*!
  * Use an error to replace the DbgConsole_Init when SDK_DEBUGCONSOLE is not DEBUGCONSOLE_REDIRECT_TO_SDK and

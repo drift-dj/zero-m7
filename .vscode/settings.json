@@ -1,4 +1,5 @@
 {
 	"cmake.useCMakePresets": "always",
-	"C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+	"C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+	"C_Cpp.default.compilerPath": "/opt/mcuxpresso-ide/ide/plugins/com.nxp.mcuxpresso.tools.linux_24.9.0.202407110857/tools/arm-none-eabi-gcc/bin/arm-none-eabi-gcc"
 }

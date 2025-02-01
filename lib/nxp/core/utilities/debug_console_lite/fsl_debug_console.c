@@ -143,6 +143,23 @@ status_t DbgConsole_ExitLowpower(void)
     return (status_t)DbgConsoleUartStatus;
 }
 
+
+bool DbgConsole_RxHasData(void) {
+    if (kSerialPort_Uart == s_debugConsole.serial_port_type)
+    {
+        return HAL_UartHasRxData((hal_uart_handle_t)&s_debugConsole.uartHandleBuffer[0]);
+    }
+    return false;
+}
+
+bool DbgConsole_TxIsIdle(void) {
+    if (kSerialPort_Uart == s_debugConsole.serial_port_type)
+    {
+        return HAL_UartIsTxIdle((hal_uart_handle_t)&s_debugConsole.uartHandleBuffer[0]);
+    }
+    return false;
+}
+
 #endif /* DEBUGCONSOLE_REDIRECT_TO_SDK */
 
 #if (defined(SDK_DEBUGCONSOLE) && (SDK_DEBUGCONSOLE == DEBUGCONSOLE_REDIRECT_TO_SDK))

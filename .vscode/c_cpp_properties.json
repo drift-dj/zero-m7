@@ -1,0 +1,28 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [
+                "DISPLAY_SSD1322",
+                "NDEBUG",
+                "CPU_MIMX8MN5CVPIZ",
+                "CPU_MIMX8MN5CVPIZ_cm7",
+                "MCUXPRESSO_SDK",
+                "SDK_DELAY_USE_DWT",
+                "SDK_DEBUGCONSOLE=1",
+                "DEBUG_CONSOLE_TRANSFER_NON_BLOCKING",
+                "SERIAL_PORT_TYPE_UART",
+                "__STARTUP_CLEAR_BSS",
+                "__STARTUP_INITIALIZE_NONCACHEDATA",
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-arm",
+            "configurationProvider": "ms-vscode.cmake-tools"
+        }
+    ],
+    "version": 4
+}

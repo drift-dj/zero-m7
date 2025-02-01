@@ -359,6 +359,23 @@ hal_uart_status_t HAL_UartExitLowpower(hal_uart_handle_t handle)
     return kStatus_HAL_UartSuccess;
 }
 
+bool HAL_UartHasRxData(hal_uart_handle_t handle) {
+    hal_uart_state_t *uartHandle;
+    assert(handle);
+    uartHandle = (hal_uart_state_t *)handle;
+
+    return UART_GetStatusFlag(s_UartAdapterBase[uartHandle->instance], kUART_RxReadyFlag);
+}
+
+bool HAL_UartIsTxIdle(hal_uart_handle_t handle) {
+    hal_uart_state_t *uartHandle;
+    assert(handle);
+
+    uartHandle = (hal_uart_state_t *)handle;
+
+    return UART_GetStatusFlag(s_UartAdapterBase[uartHandle->instance], kUART_TxEmptyFlag);
+}
+
 #if (defined(UART_ADAPTER_NON_BLOCKING_MODE) && (UART_ADAPTER_NON_BLOCKING_MODE > 0U))
 
 #if (defined(HAL_UART_TRANSFER_MODE) && (HAL_UART_TRANSFER_MODE > 0U))

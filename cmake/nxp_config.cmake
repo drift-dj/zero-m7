@@ -43,3 +43,7 @@ set(CONFIG_USE_utilities_misc_utilities true)
 set(CONFIG_USE_utility_assert_lite true)
 set(CONFIG_USE_utility_debug_console_lite true)
 set(CONFIG_USE_utility_str true)
+
+# Enable non-blocking debug console transfer for release and debug builds
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -DDEBUG_CONSOLE_TRANSFER_NON_BLOCKING")
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -DDEBUG_CONSOLE_TRANSFER_NON_BLOCKING")

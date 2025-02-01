@@ -1,4 +1,5 @@
-FetchContent_Declare(cmsis6
+FetchContent_Declare(
+   cmsis6
    GIT_REPOSITORY https://github.com/ARM-software/CMSIS_6.git
    GIT_TAG        v6.1.0
 )

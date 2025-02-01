@@ -54,6 +54,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_sources(${TARGET_NAME} PRIVATE
 	# Zero Project Sources
+	"${CMAKE_SOURCE_DIR}/src/debug/mri_debug.c"
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"
 	"${CMAKE_SOURCE_DIR}/src/hmi/hmi.c"
@@ -62,7 +63,6 @@ target_sources(${TARGET_NAME} PRIVATE
 	"${CMAKE_SOURCE_DIR}/src/pin_mux.h"
 	"${CMAKE_SOURCE_DIR}/src/remoteproc/rsc_table.c"
 	"${CMAKE_SOURCE_DIR}/src/sdma/sdma.c"
-
 	   
 	# NXP SDK Sources - these have been modified for use with Zero, 
 	# but remain in the NXP SDK library directory to utilise the existing NXP CMake project files.
@@ -79,6 +79,7 @@ target_sources(${TARGET_NAME} PRIVATE
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_include_directories(${TARGET_NAME} PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
+	"${CMAKE_SOURCE_DIR}/src/debug"
 	"${CMAKE_SOURCE_DIR}/src/display"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322"
 	"${CMAKE_SOURCE_DIR}/src/gpio"
@@ -94,6 +95,10 @@ target_include_directories(${TARGET_NAME} PRIVATE
 include(${CMAKE_SOURCE_DIR}/lib/nxp/core/all_devices.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/lib-cmsis-6.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/lib-rpmsg-lite.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/lib-mri.cmake)
+
+# remove this in the near future!
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -DMRI_DEBUGGER_ENABLE")
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Pre/Post/Custom Build Commands
