@@ -28,53 +28,60 @@ typedef enum {
 
 enco_scan_model_t *e_scans [ 8 ];
 
-hmi_shared_state_model_t *local_hmi_state_model;
-hmi_shared_state_model_t *shared_hmi_state_model;
+hmi_m7_state_model_t *local_hmi_state_model;
+hmi_m7_state_model_t *shared_hmi_state_model;
 int hmi_model_cur_timeslice;
 
-static int a_vals [ 8 ];
-static int b_vals [ 8 ];
-static int sw_vals [ 8 ];
-static int quad_mat [ 16 ] = { 0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0 };
+static int32_t a_vals [ 8 ];
+static int32_t b_vals [ 8 ];
+static int32_t sw_vals [ 8 ];
+static int32_t quad_mat [ 16 ] = { 0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0 };
 
 void _sample_mux_addr ( int addr );
 void _update_quad_state ( hmi_mux_addr_enco_t ae_map );
-void _reset_hmi_model_timeslices( void );
 
 void init_hmi ( void )
 {
     // Grab a reference to the shared (M7+A53) hmi_state_model.
     // See zero kernel 'drift-a106.dtsi' reserved-memory section.
-    shared_hmi_state_model = ( hmi_shared_state_model_t * )0x55a31000;
+    shared_hmi_state_model = ( hmi_m7_state_model_t * )0x55a31000;
     // shared_hmi_state_model = ( hmi_shared_state_model_t * ) 0x55a11000;
 
     gpio_pin_config_t addr_config = { kGPIO_DigitalOutput, 0, kGPIO_NoIntmode };
     // Mux Address 0 Output
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO12_GPIO1_IO12, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO12_GPIO1_IO12, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_0, &addr_config );
     // Mux Address 1 Output
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO08_GPIO1_IO08, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO08_GPIO1_IO08, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_1, &addr_config );
     // Mux Address 2 Output
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO10_GPIO1_IO10, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO10_GPIO1_IO10, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_2, &addr_config );
 
     gpio_pin_config_t input_config = { kGPIO_DigitalInput, 0, kGPIO_NoIntmode };
     // Encoder A Mux Input
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO09_GPIO1_IO09, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO09_GPIO1_IO09, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_A, &input_config );
     // Encoder B Mux Input
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO06_GPIO1_IO06, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO06_GPIO1_IO06, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_B, &input_config );
     // Encoder Switch Mux Input
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO15_GPIO1_IO15, 0U );
+    IOMUXC_SetPinConfig( IOMUXC_GPIO1_IO15_GPIO1_IO15, 0x10 );
     GPIO_PinInit ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_SW, &input_config );
 
     // Prep state model
-    local_hmi_state_model = calloc ( 1, sizeof ( hmi_shared_state_model_t ) );
+    local_hmi_state_model = calloc ( 1, sizeof ( hmi_m7_state_model_t ) );
 
-    // Set state model timeslices to empty
-    _reset_hmi_model_timeslices( );
+    // Prep escans
+    for( int i=0; i<8; i++ ) {
+        e_scans[ i ] = calloc( 1, sizeof( enco_scan_model_t ) );
+    }
 }
 
 void scan_hmi ( void )
@@ -89,19 +96,6 @@ void scan_hmi ( void )
     _update_quad_state ( HMI_MUX_4_ENCO_3_T1 );
     _update_quad_state ( HMI_MUX_6_ENCO_4_T2 );
     _update_quad_state ( HMI_MUX_0_ENCO_5_T3 );
-
-    // Update instantaneous PB states
-    shared_hmi_state_model->out_pb_state    = !(sw_vals[ HMI_MUX_2_ENCO_1_VOL ]);
-    shared_hmi_state_model->jog_pb_state    = !(sw_vals[ HMI_MUX_1_ENCO_2_JOG ]);
-    shared_hmi_state_model->tone_1_pb_state = !(sw_vals[ HMI_MUX_4_ENCO_3_T1 ]);
-    shared_hmi_state_model->tone_2_pb_state = !(sw_vals[ HMI_MUX_6_ENCO_4_T2 ]);
-    shared_hmi_state_model->tone_3_pb_state = !(sw_vals[ HMI_MUX_0_ENCO_5_T3 ]);
-    shared_hmi_state_model->hotcue_pb_state = !(a_vals [ 7 ]);
-    shared_hmi_state_model->play_pb_state   =  !(b_vals [ 7 ]);
-    shared_hmi_state_model->fn_1_pb_state   = !(a_vals [ 3 ]);
-    shared_hmi_state_model->fn_2_pb_state   = !(b_vals [ 3 ]);
-    shared_hmi_state_model->fn_3_pb_state   = !(sw_vals [ 3 ]);
-    shared_hmi_state_model->nav_pb_state    = !(sw_vals [ 7 ]);
     
     // Capture a pot value (one at a time since it's a slow transaction)
     // This may need to move outside the scan cycle if it's too slow
@@ -109,33 +103,42 @@ void scan_hmi ( void )
     // shared_hmi_state_model->fade_x_state    = xxx;
     // start DMA write/read cycle for next pot
 
-    // Capture enco updates at the current timeslice
-    shared_hmi_state_model->out_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval;
-    e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval = 0;
-    shared_hmi_state_model->jog_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval;
-    e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval = 0;
-    shared_hmi_state_model->tone_1_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval;
-    e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval = 0;
-    shared_hmi_state_model->tone_2_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval;
-    e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval = 0;
-    shared_hmi_state_model->tone_3_state[ hmi_model_cur_timeslice ] = e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval;
-    e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval = 0;
+    
 
-    // Increment current timeslice, constrain to bounds of timeslice array index
-    hmi_model_cur_timeslice++;
-    if( hmi_model_cur_timeslice == HMI_MODEL_TIMESLICE_COUNT ) {
-        hmi_model_cur_timeslice = HMI_MODEL_TIMESLICE_COUNT-1;
-    }
+    // PRINTF( "o:%d\n\r", local_hmi_state_model->out_state );
 }
 
 void flush_hmi ( void )
 {
-    // PRINTF ( "flush_hmi\n\r" );
-    // Copy updated state over to A-Core shared mem
-    memcpy ( shared_hmi_state_model, local_hmi_state_model, sizeof ( hmi_shared_state_model_t ) );
+    // PRINTF ( "---\n\r" );
 
-    // Reset model timeslice values to empty, reset current timeslice
-    _reset_hmi_model_timeslices( );
+    // Capture enco updates
+    local_hmi_state_model->out_state = e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval;
+    local_hmi_state_model->jog_state = e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval;
+    local_hmi_state_model->tone_1_state = e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval;
+    local_hmi_state_model->tone_2_state = e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval;
+    local_hmi_state_model->tone_3_state = e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval;
+    e_scans[ HMI_MUX_2_ENCO_1_VOL ]->upval = 0;
+    e_scans[ HMI_MUX_1_ENCO_2_JOG ]->upval = 0;
+    e_scans[ HMI_MUX_4_ENCO_3_T1 ]->upval = 0;
+    e_scans[ HMI_MUX_6_ENCO_4_T2 ]->upval = 0;
+    e_scans[ HMI_MUX_0_ENCO_5_T3 ]->upval = 0;
+
+    // Update instantaneous PB states
+    local_hmi_state_model->out_pb_state    = !(sw_vals[ HMI_MUX_2_ENCO_1_VOL ]);
+    local_hmi_state_model->jog_pb_state    = !(sw_vals[ HMI_MUX_1_ENCO_2_JOG ]);
+    local_hmi_state_model->tone_1_pb_state = !(sw_vals[ HMI_MUX_4_ENCO_3_T1 ]);
+    local_hmi_state_model->tone_2_pb_state = !(sw_vals[ HMI_MUX_6_ENCO_4_T2 ]);
+    local_hmi_state_model->tone_3_pb_state = !(sw_vals[ HMI_MUX_0_ENCO_5_T3 ]);
+    local_hmi_state_model->hotcue_pb_state = !(a_vals [ 7 ]);
+    local_hmi_state_model->play_pb_state   =  !(b_vals [ 7 ]);
+    local_hmi_state_model->fn_1_pb_state   = !(a_vals [ 3 ]);
+    local_hmi_state_model->fn_2_pb_state   = !(b_vals [ 3 ]);
+    local_hmi_state_model->fn_3_pb_state   = !(sw_vals [ 3 ]);
+    local_hmi_state_model->nav_pb_state    = !(sw_vals [ 7 ]);
+
+    // Copy updated state over to A-Core shared mem
+    memcpy ( shared_hmi_state_model, local_hmi_state_model, sizeof ( hmi_m7_state_model_t ) );
 }
 
 void _sample_mux_addr ( int addr )
@@ -144,31 +147,24 @@ void _sample_mux_addr ( int addr )
     GPIO_PinWrite ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_0, ( addr & 0x01 ) );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_1, ( addr & 0x02 ) >> 1 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_HMI_MUX_ADDR_2, ( addr & 0x04 ) >> 2 );
+    
+    // Empirically discovering the settle time required 
+    // between address write and value read.
+    // Look for optimizations in pad_ctl settings like drive strength/pull resistors
+    int i=0;
+    while( ++i < 30 ) { ; }
+
     // Read raw mux vals
-    a_vals [ addr ]  = GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_A );
-    b_vals [ addr ]  = GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_B );
-    sw_vals [ addr ] = GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_SW );
+    a_vals [ addr ]  = (int32_t)GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_A );
+    b_vals [ addr ]  = (int32_t)GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_B );
+    sw_vals [ addr ] = (int32_t)GPIO_PinRead ( GPIO1, GPIO_PIN_HMI_MUX_ENCO_SW );
 
     // PRINTF( "Sampling %d: a:%d, b:%d, sw:%d\n\r", addr, a_vals[ addr ], b_vals[ addr ], sw_vals[ addr ] );
 }
 
 void _update_quad_state ( hmi_mux_addr_enco_t ae_map )
 {
-    e_scans [ ae_map ]->cursam = a_vals [ ae_map ] * 2 + b_vals [ ae_map ];
-    e_scans [ ae_map ]->upval += quad_mat [ e_scans [ ae_map ]->presam * 4 + e_scans [ ae_map ]->cursam ];
-    e_scans [ ae_map ]->presam = e_scans [ ae_map ]->cursam;
-}
-
-// Reset current timeslice
-// Set all timeslice values to 'no data' state (int8_max)
-void _reset_hmi_model_timeslices( void ) {
-    hmi_model_cur_timeslice = 0;
-    int i;
-    for( i=0;i<HMI_MODEL_TIMESLICE_COUNT;i++ ){ 
-        local_hmi_state_model->out_state[i]=INT8_MAX;
-        local_hmi_state_model->jog_state[i]=INT8_MAX;
-        local_hmi_state_model->tone_1_state[i]=INT8_MAX;
-        local_hmi_state_model->tone_2_state[i]=INT8_MAX;
-        local_hmi_state_model->tone_3_state[i]=INT8_MAX;
-    };
+    e_scans[ ae_map ]->cursam = a_vals[ ae_map ] * 2 + b_vals[ ae_map ];
+    e_scans[ ae_map ]->upval += quad_mat[ e_scans[ ae_map ]->presam * 4 + e_scans[ ae_map ]->cursam ];
+    e_scans[ ae_map ]->presam = e_scans[ ae_map ]->cursam;
 }
