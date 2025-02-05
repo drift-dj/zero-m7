@@ -178,38 +178,38 @@ void enter_display_buf_mode ( void )
     spi_config->burstLength    = 32;
     ECSPI_MasterInit ( ECSPI2, spi_config, ECSPI_CLK_FREQ );
 
-    // Setup SDMA/SPI state
-    sdma_config_t sdmaConfig;
-    SDMA_GetDefaultConfig ( &sdmaConfig );
-    sdmaConfig.ratio = kSDMA_ARMClockFreq;
-#define SDMA SDMAARM1
+//     // Setup SDMA/SPI state
+//     sdma_config_t sdmaConfig;
+//     SDMA_GetDefaultConfig ( &sdmaConfig );
+//     sdmaConfig.ratio = kSDMA_ARMClockFreq;
+// #define SDMA SDMAARM1
 
-    SDMA_Init ( SDMA, &sdmaConfig );
+//     SDMA_Init ( SDMA, &sdmaConfig );
 
-    dma_tx_handle = malloc ( sizeof ( sdma_handle_t ) );
-    SDMA_CreateHandle ( dma_tx_handle, SDMA, 1, &dma_context );
-    SDMA_SetChannelPriority ( SDMA, 1, 255 );
+//     dma_tx_handle = malloc ( sizeof ( sdma_handle_t ) );
+//     SDMA_CreateHandle ( dma_tx_handle, SDMA, 1, &dma_context );
+//     SDMA_SetChannelPriority ( SDMA, 1, 255 );
 
-    dma_rx_handle = malloc ( sizeof ( sdma_handle_t ) );
-    SDMA_CreateHandle ( dma_rx_handle, SDMA, 2, &dma_context );
-    SDMA_SetChannelPriority ( SDMA, 2, 127 );
+//     dma_rx_handle = malloc ( sizeof ( sdma_handle_t ) );
+//     SDMA_CreateHandle ( dma_rx_handle, SDMA, 2, &dma_context );
+//     SDMA_SetChannelPriority ( SDMA, 2, 127 );
 
-    ecspi_sdma_handle = malloc ( sizeof ( ecspi_sdma_handle_t ) );
-    ECSPI_MasterTransferCreateHandleSDMA ( ECSPI2, ecspi_sdma_handle,
-                                           vid_sdma_cb, // No callback
-                                           NULL,        // No user data for callback
-                                           dma_tx_handle, dma_rx_handle,
-                                           0, // No tx event source since we're manually triggering
-                                           0, // No rx event source since we're manually triggering
-                                           1, // tx_chan
-                                           2  // rx_chan
-    );
+//     ecspi_sdma_handle = malloc ( sizeof ( ecspi_sdma_handle_t ) );
+//     ECSPI_MasterTransferCreateHandleSDMA ( ECSPI2, ecspi_sdma_handle,
+//                                            vid_sdma_cb, // No callback
+//                                            NULL,        // No user data for callback
+//                                            dma_tx_handle, dma_rx_handle,
+//                                            0, // No tx event source since we're manually triggering
+//                                            0, // No rx event source since we're manually triggering
+//                                            1, // tx_chan
+//                                            2  // rx_chan
+//     );
 
-    spi_dma_xfer           = malloc ( sizeof ( ecspi_transfer_t ) );
-    spi_dma_xfer->txData   = &spi_tx_data;
-    spi_dma_xfer->rxData   = &spi_rx_data;
-    spi_dma_xfer->dataSize = 2048;
-    spi_dma_xfer->channel  = kECSPI_Channel0;
+//     spi_dma_xfer           = malloc ( sizeof ( ecspi_transfer_t ) );
+//     spi_dma_xfer->txData   = &spi_tx_data;
+//     spi_dma_xfer->rxData   = &spi_rx_data;
+//     spi_dma_xfer->dataSize = 2048;
+//     spi_dma_xfer->channel  = kECSPI_Channel0;
 }
 
 void _clear_spi_data ( void )
@@ -312,7 +312,7 @@ void draw_dev_screen ( void )
 
 void update_display ( void )
 {
-    PRINTF ( "update_display\n\r" );
+    // PRINTF ( "update_display\n\r" );
     _clear_spi_data ( );
     // At boot, we draw the splash screen then go to sleep until the A53 software wakes us up.
     // Pack the display buffer
@@ -365,11 +365,11 @@ void send_display_pixel_buf ( void )
     xfer.rxData   = NULL;
     xfer.dataSize = 2048;
     xfer.channel  = kECSPI_Channel0;
-    // ECSPI_MasterTransferBlocking(ECSPI2, &xfer);
+    ECSPI_MasterTransferBlocking(ECSPI2, &xfer);
     // PRINTF( "done writing buf\n\r" );
 
     // PRINTF( "sdma start\n\r" );
-    status_t s = ECSPI_MasterTransferSDMA ( ECSPI2, ecspi_sdma_handle, &xfer );
+    // status_t s = ECSPI_MasterTransferSDMA ( ECSPI2, ecspi_sdma_handle, &xfer );
     // status_t s = ECSPI_MasterTransferSDMA( ECSPI2, ecspi_sdma_handle, spi_dma_xfer );
     // PRINTF( "%u\n\r", s );
 }

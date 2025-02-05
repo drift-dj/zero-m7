@@ -178,13 +178,11 @@ int main ( void )
         if ( hmi_is_active ) {
             // HMI Mux loop
             scan_hmi ( );
-            PRINTF ( "." );
 
             // If HMI Flush has been requested from A-Cores...
             // (Note this is async w/HMI scan cycle and will only
             // be requested by A-Cores every time an audio buffer ends)
             if ( flush_hmi_req ) {
-                PRINTF ( "\n\r" );
                 flush_hmi_req = false;
                 // Update HMI model and write to shared mem.
                 flush_hmi ( );
@@ -213,7 +211,7 @@ int main ( void )
         // (Note that this is async w/HMI scan cycle and will happen
         // at set display frame rate (~50-100Hz))
         if ( update_display_req ) {
-            PRINTF ( "upd_req\n\r" );
+            // PRINTF ( "upd_req\n\r" );
             update_display_req = false;
             update_display ( );
         }
