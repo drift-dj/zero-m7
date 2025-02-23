@@ -98,41 +98,26 @@ include(${CMAKE_SOURCE_DIR}/cmake/lib-rpmsg-lite.cmake)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 # Pre/Post/Custom Build Commands
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
-# Set the output path for the binaries (.elf and .bin)
-set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}/bin")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${EXECUTABLE_OUTPUT_PATH})
 
-# Add the directory to the files/folders to be cleaned when running clean rebuild or clean all
-set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES 
-	"${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-)
-
-# Add the suffix .elf to the output file
+# Configure the ELF output
 set_target_properties(${TARGET_NAME} PROPERTIES
   SUFFIX ".elf"
+  OUTPUT_NAME "${TARGET_NAME}"
 )
 
-# Add a custom command to be run postbuild to generate a binary file.
-add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
-	COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${TARGET_NAME}> ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin
-	COMMAND ${CMAKE_COMMAND} -E echo "Generated binary: ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin"
-	VERBATIM
+# Check if CMAKE_RUNTIME_OUTPUT_DIRECTORY is set, if not set to the build directory
+# This is to ensure that a parent project can override the output directory and still see the _bin target correctly
+if(NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()
+
+# Create a custom target for the binary that becomes the primary output
+add_custom_target(${TARGET_NAME}_bin ALL
+  DEPENDS ${TARGET_NAME}
+  COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${TARGET_NAME}> ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${TARGET_NAME}.bin
+  BYPRODUCTS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${TARGET_NAME}.bin
+  COMMENT "Generating binary file: ${TARGET_NAME}.bin"
 )
 
-# Add a post-build command to execute NXP mcux-fixelf utility.
-# This utility is required to generate a binary that the MCU can boot
-# if(DEFINED ENV{MCUX_FIXELF_PATH})
-# 	message(STATUS "Post-process utility: $ENV{MCUX_FIXELF_PATH}")
-	
-# 	add_custom_command(
-# 		TARGET ${TARGET_NAME} POST_BUILD
-# 		WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
-# 		COMMAND $ENV{MCUX_FIXELF_PATH} ${TARGET_NAME}.elf
-# 		# COMMAND ${CMAKE_COMMAND} -E rename $<TARGET_FILE_NAME:${TARGET_NAME}> ${TARGET_NAME}.bin
-# 		COMMAND ${CMAKE_COMMAND} -E echo "Generated binary: ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin"
-# 		VERBATIM
-# 	)
-
-# else()
-# 	message(WARNING "MCUX_FIXELF_PATH not set")
-# endif()
+# Add the directory to the files/folders to be cleaned
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
