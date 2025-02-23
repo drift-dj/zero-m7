@@ -121,3 +121,21 @@ add_custom_target(${TARGET_NAME}_bin ALL
 
 # Add the directory to the files/folders to be cleaned
 set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+
+# Add a post-build command to execute NXP mcux-fixelf utility.
+# This utility is required to generate a binary that the MCU can boot
+# if(DEFINED ENV{MCUX_FIXELF_PATH})
+# 	message(STATUS "Post-process utility: $ENV{MCUX_FIXELF_PATH}")
+	
+# 	add_custom_command(
+# 		TARGET ${TARGET_NAME} POST_BUILD
+# 		WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
+# 		COMMAND $ENV{MCUX_FIXELF_PATH} ${TARGET_NAME}.elf
+# 		# COMMAND ${CMAKE_COMMAND} -E rename $<TARGET_FILE_NAME:${TARGET_NAME}> ${TARGET_NAME}.bin
+# 		COMMAND ${CMAKE_COMMAND} -E echo "Generated binary: ${EXECUTABLE_OUTPUT_PATH}/${TARGET_NAME}.bin"
+# 		VERBATIM
+# 	)
+
+# else()
+# 	message(WARNING "MCUX_FIXELF_PATH not set")
+# endif()
