@@ -13,51 +13,21 @@
 
 void _clear_display ( void );
 
-void pack_display_buffer ( uint32_t *in_pixels, uint32_t *out_pixels )
-{
-    PRINTF ( "pack_display_buffer\n\r" );
-    // Pack 4 32-bit pixels into 1 32-bit item
-    // clang-format off
-    for( int i=0; i<SSD1322_PIXELCOUNT/4; i++ ){ 
-        out_pixels[ i ] = (in_pixels[ i*4 ] & 0xFF) + 
-                    ((in_pixels[ i*4+1 ] & 0xFF) << 2) + 
-                    ((in_pixels[ i*4+1 ] & 0xFF) << 4) + 
-                    ((in_pixels[ i*4+1 ] & 0xFF) << 6);
-    }
-    // clang-format on
-    PRINTF ( "pack_display_buffer done\n\r" );
-}
-
 void reset_display ( void )
 {
     // for debug, cycle led power
-    // write( display_61093_enable, "0", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_EN, 0 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_EN, 0 );
-    // msleep( 10 );
     SDK_DelayAtLeastUs ( 10000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
 
     // cycle chip reset
-    // write( display_reset_line, "1", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_RST, 1 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_RST, 1 );
-    // msleep( 10 );
     SDK_DelayAtLeastUs ( 10000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-    // write( display_reset_line, "0", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_RST, 0 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_RST, 0 );
-    // msleep( 5 );
     SDK_DelayAtLeastUs ( 5000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-    // write( display_reset_line, "1", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_RST, 1 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_RST, 1 );
-    // msleep( 200 );
 
     // turn on 61093 LED driver
-    // write( display_61093_enable, "1", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_EN, 1 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_EN, 1 );
-    // msleep( 300 );
     SDK_DelayAtLeastUs ( 300000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
 
     send_display_command ( SSD1322_SETCOMMANDLOCK ); // 0xFD
@@ -132,7 +102,6 @@ void reset_display ( void )
 
     send_display_command ( SSD1322_DISPLAYON ); // 0xAF
 
-    // msleep( 300 );
     SDK_DelayAtLeastUs ( 300000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
 }
 
@@ -146,10 +115,7 @@ void _clear_display ( void )
 void shutdown_display ( void )
 {
     send_display_command ( SSD1322_DISPLAYOFF );
-    // msleep( 200 );
     SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-    // write( display_61093_enable, "0", 2 );
-    // set_gpio( GPIO_PIN_DISPLAY_61093_EN, 0 );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_61093_EN, 0 );
 }
 

@@ -54,12 +54,16 @@ include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_sources(${TARGET_NAME} PRIVATE
 	# Zero Project Sources
+	"${CMAKE_SOURCE_DIR}/src/audio/audio.c"
+	"${CMAKE_SOURCE_DIR}/src/audio/audio_dacs.c"
+	"${CMAKE_SOURCE_DIR}/src/audio/audio_adc.c"
+	"${CMAKE_SOURCE_DIR}/src/clock/clock.c"
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"
 	"${CMAKE_SOURCE_DIR}/src/hmi/hmi.c"
+	"${CMAKE_SOURCE_DIR}/src/i2c/i2c.c"
 	"${CMAKE_SOURCE_DIR}/src/main.c"
-	"${CMAKE_SOURCE_DIR}/src/pin_mux.c"
-	"${CMAKE_SOURCE_DIR}/src/pin_mux.h"
+	"${CMAKE_SOURCE_DIR}/src/pinmux/pin_mux.c"
 	"${CMAKE_SOURCE_DIR}/src/remoteproc/rsc_table.c"
 	"${CMAKE_SOURCE_DIR}/src/sdma/sdma.c"
 
@@ -71,7 +75,6 @@ target_sources(${TARGET_NAME} PRIVATE
 	# option in cmake/nxp_config.cmake, for example `set(CONFIG_USE_driver_common true)`
 
 	"${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/board.c"
-  "${CMAKE_SOURCE_DIR}/lib/nxp/core/boards/evkmimx8mn/clock_config.c"
 )
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
@@ -79,10 +82,15 @@ target_sources(${TARGET_NAME} PRIVATE
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ #
 target_include_directories(${TARGET_NAME} PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
+	"${CMAKE_SOURCE_DIR}/src/audio"
+	"${CMAKE_SOURCE_DIR}/src/audio/driver"
+	"${CMAKE_SOURCE_DIR}/src/clock"	
 	"${CMAKE_SOURCE_DIR}/src/display"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322"
 	"${CMAKE_SOURCE_DIR}/src/gpio"
 	"${CMAKE_SOURCE_DIR}/src/hmi"
+	"${CMAKE_SOURCE_DIR}/src/i2c"
+	"${CMAKE_SOURCE_DIR}/src/pinmux"
 	"${CMAKE_SOURCE_DIR}/src/remoteproc"
 
 	"${CMAKE_SOURCE_DIR}/lib"

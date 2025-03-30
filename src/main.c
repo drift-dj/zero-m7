@@ -11,8 +11,8 @@
 
 #include "fsl_debug_console.h"
 #include "nxp/core/boards/evkmimx8mn/board.h"
-#include "nxp/core/boards/evkmimx8mn/clock_config.h"
 #include "pin_mux.h"
+#include "fsl_rdc.h"
 
 #include "rpmsg_lite.h"
 #include "rpmsg_ns.h"
@@ -20,26 +20,24 @@
 
 #include "rsc_table.h"
 
+#include "audio_type.h"
+#include "clock_type.h"
 #include "display_type.h"
 #include "hmi_type.h"
+#include "i2c_type.h"
 
-/*******************************************************************************
- * Definitions
- ******************************************************************************/
+
 #define RPMSG_LITE_NS_ANNOUNCE_STRING "rpmsg-raw"
 #define RPMSG_LITE_SHMEM_BASE         ( VDEV0_VRING_BASE )
 #define SH_MEM_TOTAL_SIZE             ( VRING_SIZE )
 #define RPMSG_LITE_LINK_ID            ( RL_PLATFORM_IMX8MN_M7_USER_LINK_ID )
 #define LOCAL_EPT_ADDR                ( 30U )
 
-/*******************************************************************************
- * Prototypes
- ******************************************************************************/
+void init_memory( void );
+void init_rdc( void );
 void init_rpmsg ( void );
+void init_debug_console ( void );
 
-/*******************************************************************************
- * Variables
- ******************************************************************************/
 // static uint32_t remote_addr     = 1U;
 struct rpmsg_lite_endpoint *my_ept;
 struct rpmsg_lite_instance *my_rpmsg;
@@ -53,7 +51,14 @@ volatile bool show_term_screen_req  = false;
 volatile bool show_drive_screen_req = false;
 volatile bool show_error_screen_req = false;
 volatile bool boot_sentinel         = false;
-static bool hmi_is_active           = false;
+volatile bool activate_audio_out_req        = false;
+volatile bool deactivate_audio_out_req      = false;
+volatile bool update_audio_out_settings_req = false;
+volatile bool activate_audio_in_req         = false;
+volatile bool deactivate_audio_in_req       = false;
+volatile bool update_audio_in_settings_req  = false;
+
+static bool hmi_is_active                   = false;
 
 // Process messages coming in from A-Cores over rpmsg
 static int32_t my_ept_read_cb ( void *payload, uint32_t payload_len, uint32_t src, void *priv )
@@ -82,6 +87,18 @@ static int32_t my_ept_read_cb ( void *payload, uint32_t payload_len, uint32_t sr
         show_drive_screen_req = true;
     } else if ( !strcmp ( str, "er" ) ) { // Show Error Screen
         show_error_screen_req = true;
+    } else if ( !strcmp ( str, "is" ) ) { // Start Audio Input
+        activate_audio_in_req = true;
+    } else if ( !strcmp ( str, "ie" ) ) { // Stop Audio Input
+        deactivate_audio_in_req = true;
+    } else if ( !strcmp ( str, "iu" ) ) { // Update Input Settings
+        update_audio_in_settings_req = true;
+    } else if ( !strcmp ( str, "os" ) ) { // Start Audio Output
+        activate_audio_out_req = true;
+    } else if ( !strcmp ( str, "oe" ) ) { // Stop Audio Output
+        deactivate_audio_out_req = true;
+    } else if ( !strcmp ( str, "ou" ) ) { // Update Output Settings
+        update_audio_out_settings_req = true;
     }
 
     return RL_RELEASE;
@@ -89,24 +106,19 @@ static int32_t my_ept_read_cb ( void *payload, uint32_t payload_len, uint32_t sr
 
 int main ( void )
 {
-    ///////////////////////////////////////////
-    // LEFTOVER NXP EXAMPLE/BOILERPLATE CODE //
-    // * ick *                               //
-    BOARD_InitMemory ( ); //
-    //                                       //
-    /* Board specific RDC settings */ //
-    BOARD_RdcInit ( );                //
-    //                                       //
-    BOARD_InitBootPins ( );     //
-    BOARD_BootClockRUN ( );     //
-    BOARD_InitDebugConsole ( ); //
-    //                                       //
-    ///////////////////////////////////////////
+    init_memory( );
+    init_rdc( );
+    init_pinmux ( );
+    init_clock( );
+    init_debug_console( );
+    
 
     // Emplace resource table for remoteproc
     copyResourceTable ( );
 
     // Bring up subsystems
+    init_i2c( );
+    init_audio ( );
     init_hmi ( );
     init_display ( );
 
@@ -151,11 +163,16 @@ int main ( void )
     // Assume Linux on A-Core is high-functioning - go operational.
     PRINTF ( "Zero M7 Core going active\n\r" );
 
+    // For testing - config and activate dacs
+    // update_audio_out_settings_req = true;
+    // activate_audio_out_req = true;
+
     ////////////////////////////
     // Enter operational mode //
     ////////////////////////////
 
     // Every 100 microsec (1kHz),
+    //  - re-fill used audio I/O buffers
     //  - sample the HMI
     //  - process requested HMI flush
     //  - process requested display update
@@ -163,9 +180,36 @@ int main ( void )
     // on being able to serve the hmi/display requests in a timely
     // manner based on a fast loop here.
     while ( 1 ) {
-        // Wait until next tick - rate should be around 1kHz
-        // SDK_DelayAtLeastUs(10, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
-
+        // Refill audio I/O buffers
+        // if( audio_buffers_needed( ) ) {
+        //     refill_audio_buffers( );
+        // }
+        if( update_audio_in_settings_req ) {
+            update_audio_in_settings_req = false;
+            update_adc_config( );
+        }
+        if( activate_audio_in_req ) {
+            activate_audio_in_req = false;
+            // activate_audio_in( );
+        }
+        if( deactivate_audio_in_req ) {
+            deactivate_audio_in_req = false;
+            // deactivate_audio_in( );
+        }
+        
+        if( update_audio_out_settings_req ) {
+            update_audio_out_settings_req = false;
+            update_dac_config( );
+        }
+        if( activate_audio_out_req ) {
+            activate_audio_out_req = false;
+            activate_audio_out( );
+        }
+        if( deactivate_audio_out_req ) {
+            deactivate_audio_out_req = false;
+            // deactivate_audio_out( );
+        }
+        
         if ( activate_hmi_req ) {
             activate_hmi_req = false;
             hmi_is_active    = true;
@@ -177,6 +221,8 @@ int main ( void )
         // If HMI is active, handle requested flush and read the muxes
         if ( hmi_is_active ) {
             // HMI Mux loop
+            // This may need to be broken up into smaller pieces to avoid
+            // blocking the audio buffer refill cycle
             scan_hmi ( );
 
             // If HMI Flush has been requested from A-Cores...
@@ -218,6 +264,83 @@ int main ( void )
     }
 }
 
+void init_memory( void ) {
+    /* Disable I cache and D cache */
+    if (SCB_CCR_IC_Msk == (SCB_CCR_IC_Msk & SCB->CCR))
+    {
+        SCB_DisableICache();
+    }
+    if (SCB_CCR_DC_Msk == (SCB_CCR_DC_Msk & SCB->CCR))
+    {
+        SCB_DisableDCache();
+    }
+
+    /* Disable MPU */
+    ARM_MPU_Disable();
+
+    /* Region 0 [0x0000_0000 - 0x4000_0000] : Memory with Device type, not executable, not shareable, non-cacheable. */
+    MPU->RBAR = ARM_MPU_RBAR(0, 0x00000000U);
+    MPU->RASR = ARM_MPU_RASR(1, ARM_MPU_AP_FULL, 0, 0, 0, 1, 0, ARM_MPU_REGION_SIZE_1GB);
+
+    /* Region 1 TCML[0x0000_0000 - 0x0001_FFFF]: Memory with Normal type, shareable, non-cacheable */
+    MPU->RBAR = ARM_MPU_RBAR(1, 0x00000000U);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 1, 1, 0, 0, 0, ARM_MPU_REGION_SIZE_128KB);
+
+    /* Region 2 QSPI[0x0800_0000 - 0x0FFF_FFFF]: Memory with Normal type, shareable, non-cacheable */
+    MPU->RBAR = ARM_MPU_RBAR(2, 0x08000000U);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 1, 1, 0, 0, 0, ARM_MPU_REGION_SIZE_128MB);
+
+    /* Region 3 TCMU[0x2000_0000 - 0x2002_0000]: Memory with Normal type, shareable, non-cacheable */
+    MPU->RBAR = ARM_MPU_RBAR(3, 0x20000000U);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 1, 1, 0, 0, 0, ARM_MPU_REGION_SIZE_128KB);
+
+    /* Region 4 DDR[0x4000_0000 - 0x8000_0000]: Memory with Normal type, shareable, non-cacheable */
+    MPU->RBAR = ARM_MPU_RBAR(4, 0x40000000U);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 1, 1, 0, 0, 0, ARM_MPU_REGION_SIZE_1GB);
+
+    /* Region 5 DDR[0x8000_0000 - 0xF000_0000]: Memory with Normal type, shareable, non-cacheable */
+    MPU->RBAR = ARM_MPU_RBAR(5, 0x80000000U);
+    MPU->RASR = ARM_MPU_RASR(0, ARM_MPU_AP_FULL, 1, 1, 0, 0, 0, ARM_MPU_REGION_SIZE_1GB);
+
+    /*
+    * Enable MPU and HFNMIENA feature
+    * HFNMIENA ensures that M7 core uses MPU configuration when in hard fault, NMI, and FAULTMASK handlers,
+    * otherwise all memory regions are accessed without MPU protection, which has high risks of cacheable,
+    * especially for AIPS systems.
+    */
+    ARM_MPU_Enable(MPU_CTRL_PRIVDEFENA_Msk | MPU_CTRL_HFNMIENA_Msk);
+
+    /* Configure the force_incr programmable bit in GPV_5 of PL301_display, which fixes partial write issue.
+    * The AXI2AHB bridge is used for masters that access the TCM through system bus.
+    * Please refer to errata ERR050362 for more information */
+    /* Only configure the GPV5 if the M core access type is secure. */
+    if ((*(uint32_t *)(CSU_SA_ADDR)&CSU_SA_NSN_M_BIT_MASK) == 0U)
+    {
+        *(uint32_t *)(GPV5_BASE_ADDR + FORCE_INCR_OFFSET) =
+            *(uint32_t *)(GPV5_BASE_ADDR + FORCE_INCR_OFFSET) | FORCE_INCR_BIT_MASK;
+    }
+}
+
+void init_rdc( void ) {
+    /* Move M7 core to specific RDC domain 1 */
+    rdc_domain_assignment_t assignment = {0};
+    uint8_t domainId                   = 0U;
+
+    domainId = RDC_GetCurrentMasterDomainId(RDC);
+    
+    if ((0x1U & RDC_GetPeriphAccessPolicy(RDC, kRDC_Periph_RDC, domainId)) != 0U)
+    {
+        assignment.domainId = BOARD_DOMAIN_ID;
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_M7, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_PERIPH, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_BURST, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_SPBA1, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_PERIPH, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_BURST, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_SPBA2, &assignment);
+    }
+}
+
 void init_rpmsg ( void )
 {
     PRINTF ( "run_rpmsg init\n\r" );
@@ -231,4 +354,14 @@ void init_rpmsg ( void )
 
     PRINTF ( "run_rpmsg NS announce\n\r" );
     ( void )rpmsg_ns_announce ( my_rpmsg, my_ept, RPMSG_LITE_NS_ANNOUNCE_STRING, ( uint32_t )RL_NS_CREATE );
+}
+
+void init_debug_console ( void ) {
+    CLOCK_EnableClock( kCLOCK_Uart1 );
+    DbgConsole_Init( 
+        1U, 
+        115200u, 
+        kSerialPort_Uart, 
+        CLOCK_GetPllFreq(kCLOCK_SystemPll1Ctrl) / (CLOCK_GetRootPreDivider(kCLOCK_RootUart1)) / (CLOCK_GetRootPostDivider(kCLOCK_RootUart1)) / 10
+    );
 }

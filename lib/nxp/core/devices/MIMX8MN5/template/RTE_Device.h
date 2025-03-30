@@ -42,7 +42,7 @@
 #define RTE_SPI0_DMA_EN 0
 #define RTE_SPI1        0
 #define RTE_SPI1_DMA_EN 0
-#define RTE_SPI2        0
-#define RTE_SPI2_DMA_EN 0
+#define RTE_SPI2        1
+#define RTE_SPI2_DMA_EN 1
 
 #endif /* _RTE_DEVICE_H */

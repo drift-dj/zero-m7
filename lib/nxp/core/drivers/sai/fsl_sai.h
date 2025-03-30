@@ -225,7 +225,7 @@ typedef struct _sai_config
 
 #ifndef SAI_XFER_QUEUE_SIZE
 /*!@brief SAI transfer queue size, user can refine it according to use case. */
-#define SAI_XFER_QUEUE_SIZE (4U)
+#define SAI_XFER_QUEUE_SIZE (2U)
 #endif
 
 /*! @brief Audio sample rate */

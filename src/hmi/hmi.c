@@ -44,7 +44,7 @@ void init_hmi ( void )
 {
     // Grab a reference to the shared (M7+A53) hmi_state_model.
     // See zero kernel 'drift-a106.dtsi' reserved-memory section.
-    shared_hmi_state_model = ( hmi_m7_state_model_t * )0x55a31000;
+    shared_hmi_state_model = ( hmi_m7_state_model_t * )0x55a11000;
     // shared_hmi_state_model = ( hmi_shared_state_model_t * ) 0x55a11000;
 
     gpio_pin_config_t addr_config = { kGPIO_DigitalOutput, 0, kGPIO_NoIntmode };

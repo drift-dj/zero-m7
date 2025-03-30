@@ -139,6 +139,12 @@ void BOARD_RdcInit(void)
     {
         assignment.domainId = BOARD_DOMAIN_ID;
         RDC_SetMasterDomainAssignment(RDC, kRDC_Master_M7, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_PERIPH, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_BURST, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_SPBA1, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_PERIPH, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_BURST, &assignment);
+        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_SPBA2, &assignment);
     }
 
     /*
@@ -162,8 +168,8 @@ void BOARD_RdcInit(void)
     CLOCK_ControlGate(kCLOCK_SysPll3Gate, kCLOCK_ClockNeededAll);   /* Enable the CCGR gate for SysPLL3 in Domain 1 */
     // CLOCK_ControlGate(kCLOCK_AudioPll1Gate, kCLOCK_ClockNeededAll); /* Enable the CCGR gate for AudioPLL1 in Domain 1 */
     CLOCK_ControlGate(kCLOCK_AudioPll1Gate, kCLOCK_ClockNotNeeded); /* Enable the CCGR gate for AudioPLL1 in Domain 1 */
-    // CLOCK_ControlGate(kCLOCK_AudioPll2Gate, kCLOCK_ClockNeededAll); /* Enable the CCGR gate for AudioPLL2 in Domain 1 */
-    CLOCK_ControlGate(kCLOCK_AudioPll2Gate, kCLOCK_ClockNotNeeded); /* Enable the CCGR gate for AudioPLL2 in Domain 1 */
+    CLOCK_ControlGate(kCLOCK_AudioPll2Gate, kCLOCK_ClockNeededAll); /* Enable the CCGR gate for AudioPLL2 in Domain 1 */
+    // CLOCK_ControlGate(kCLOCK_AudioPll2Gate, kCLOCK_ClockNeededAll ); /* Enable the CCGR gate for AudioPLL2 in Domain 1 */
     // CLOCK_ControlGate(kCLOCK_VideoPll1Gate, kCLOCK_ClockNeededAll); /* Enable the CCGR gate for VideoPLL1 in Domain 1 */
     CLOCK_ControlGate(kCLOCK_VideoPll1Gate, kCLOCK_ClockNotNeeded); /* Enable the CCGR gate for VideoPLL1 in Domain 1 */
 }
