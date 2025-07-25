@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <stdlib.h>
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -14,9 +15,7 @@
 #include "pin_mux.h"
 #include "fsl_rdc.h"
 
-#include "rpmsg_lite.h"
-#include "rpmsg_ns.h"
-#include "rpmsg_queue.h"
+#include "shared_mem.h"
 
 #include "rsc_table.h"
 
@@ -26,83 +25,13 @@
 #include "hmi_type.h"
 #include "i2c_type.h"
 
-
-#define RPMSG_LITE_NS_ANNOUNCE_STRING "rpmsg-raw"
-#define RPMSG_LITE_SHMEM_BASE         ( VDEV0_VRING_BASE )
-#define SH_MEM_TOTAL_SIZE             ( VRING_SIZE )
-#define RPMSG_LITE_LINK_ID            ( RL_PLATFORM_IMX8MN_M7_USER_LINK_ID )
-#define LOCAL_EPT_ADDR                ( 30U )
-
 void init_memory( void );
 void init_rdc( void );
-void init_rpmsg ( void );
 void init_debug_console ( void );
 
-// static uint32_t remote_addr     = 1U;
-struct rpmsg_lite_endpoint *my_ept;
-struct rpmsg_lite_instance *my_rpmsg;
-
-volatile bool activate_hmi_req      = false;
-volatile bool deactivate_hmi_req    = false;
-volatile bool flush_hmi_req         = false;
-volatile bool update_display_req    = false;
-volatile bool show_dev_screen_req   = false;
-volatile bool show_term_screen_req  = false;
-volatile bool show_drive_screen_req = false;
-volatile bool show_error_screen_req = false;
-volatile bool boot_sentinel         = false;
-volatile bool activate_audio_out_req        = false;
-volatile bool deactivate_audio_out_req      = false;
-volatile bool update_audio_out_settings_req = false;
-volatile bool activate_audio_in_req         = false;
-volatile bool deactivate_audio_in_req       = false;
-volatile bool update_audio_in_settings_req  = false;
-
-static bool hmi_is_active                   = false;
-
-// Process messages coming in from A-Cores over rpmsg
-static int32_t my_ept_read_cb ( void *payload, uint32_t payload_len, uint32_t src, void *priv )
-{
-    char str [ payload_len ];
-    ( void )memcpy ( ( void * )&str, payload, 3 );
-    str [ 2 ] = '\0';
-
-    // PRINTF( "M7 msg: %s\n\r", &str );
-
-    if ( !strcmp ( str, "fh" ) ) { // Flush HMI Request
-        flush_hmi_req = true;
-    } else if ( !strcmp ( str, "ud" ) ) { // Update Display Request
-        update_display_req = true;
-    } else if ( !strcmp ( str, "ah" ) ) { // Activate HMI Request
-        activate_hmi_req = true;
-    } else if ( !strcmp ( str, "dh" ) ) { // Deactivate HMI Request
-        deactivate_hmi_req = true;
-    } else if ( !strcmp ( str, "bs" ) ) { // Boot Sentinel
-        boot_sentinel = true;
-    } else if ( !strcmp ( str, "de" ) ) { // Show Dev Mode Boot Screen
-        show_dev_screen_req = true;
-    } else if ( !strcmp ( str, "tm" ) ) { // Show Term Mode Boot Screen
-        show_term_screen_req = true;
-    } else if ( !strcmp ( str, "dr" ) ) { // Show Drive Mode Boot Screen
-        show_drive_screen_req = true;
-    } else if ( !strcmp ( str, "er" ) ) { // Show Error Screen
-        show_error_screen_req = true;
-    } else if ( !strcmp ( str, "is" ) ) { // Start Audio Input
-        activate_audio_in_req = true;
-    } else if ( !strcmp ( str, "ie" ) ) { // Stop Audio Input
-        deactivate_audio_in_req = true;
-    } else if ( !strcmp ( str, "iu" ) ) { // Update Input Settings
-        update_audio_in_settings_req = true;
-    } else if ( !strcmp ( str, "os" ) ) { // Start Audio Output
-        activate_audio_out_req = true;
-    } else if ( !strcmp ( str, "oe" ) ) { // Stop Audio Output
-        deactivate_audio_out_req = true;
-    } else if ( !strcmp ( str, "ou" ) ) { // Update Output Settings
-        update_audio_out_settings_req = true;
-    }
-
-    return RL_RELEASE;
-}
+zdj_shared_audio_state_t * shared_audio_state;
+zdj_domain_boot_state_t * shared_domain_boot_state_model;
+zdj_shared_msg_buffer_t * shared_msg_buffer;
 
 int main ( void )
 {
@@ -112,153 +41,141 @@ int main ( void )
     init_clock( );
     init_debug_console( );
     
-
     // Emplace resource table for remoteproc
     copyResourceTable ( );
 
+    shared_domain_boot_state_model = ( zdj_domain_boot_state_t * ) ZDJ_SHARED_DOMAIN_BOOT_STATE_ADDR;
+    memset( shared_domain_boot_state_model, 0, sizeof( zdj_domain_boot_state_t ) );
+    shared_domain_boot_state_model->m_avail = 1;
+    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_POWER_ON_MASK;
+
     // Bring up subsystems
     init_i2c( );
+    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_I2C_AVAIL_MASK;
+    
     init_audio ( );
+    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_AUDIO_AVAIL_MASK;
+
     init_hmi ( );
+    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_HMI_AVAIL_MASK;
+
     init_display ( );
-
-    // Show Drift logo immediately
     draw_boot_screen ( );
+    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_DISPLAY_AVAIL_MASK;
 
-    // Scan HMI and flush state to shared mem.
-    // (To be read by boot_util to detect boot mode.)
-    // Cycle a couple times to stabilize model states before systems need them.
-    scan_hmi ( );
-    scan_hmi ( );
-    flush_hmi ( );
-    scan_hmi ( );
-    flush_hmi ( );
-
-    // Pause for ~2.5 sec.
-    // This process started running at system power-on so we need to
-    // wait until Linux has finished bringing up remoteproc.
-    SDK_DelayAtLeastUs ( 2500000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-
-    // Once Linux has remoteproc up, we can bring up rpmsg on M7 core which will
-    // trigger the Linux rpmsg system to create the endpoint.
-    init_rpmsg ( );
+    // Set M-Core's boot state
 
     // Once Linux has finished booting and starts executing inittab, it will
     // launch boot_util which will check-in over rpmsg with "bs\0" - boot sentinel.
     // This is super-async, so loop for 10 seconds before timing out.
-    int boot_sentinel_counter = 0;
-    while ( !boot_sentinel ) {
-        PRINTF( "boot_sentinel: %d\n\r", boot_sentinel );
-        if ( boot_sentinel_counter++ > 10 ) {
+    int a_avail_counter = 0;
+    int a_avail_timeout = 50; // .2 * 50 = 10 sec.
+    while ( !shared_domain_boot_state_model->a_avail ) {
+        // Pause before next check or timeout
+        if ( a_avail_counter++ < a_avail_timeout ) {
+            // Wait .2 sec then check again.
+            SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
+        } else {
             // Boot sentinel wait has timed out - show sad face and hang
             PRINTF ( "M7 timed-out waiting for boot sentinel\n\r" );
             draw_error_screen ( );
-            while ( 1 ) { ; } // Make this more power efficient (processor sleep state?)
+            while ( 1 ) { SDK_DelayAtLeastUs ( 10000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY ); } // Make this more power efficient (processor sleep state?)
         }
-        // No boot sentinel yet, wait 1 sec then check again.
-        SDK_DelayAtLeastUs ( 1000000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
     }
+
+    shared_msg_buffer = ( zdj_shared_msg_buffer_t * )ZDJ_SHARED_MSG_BUF_ADDR;
+    memset( shared_msg_buffer, 0, sizeof( zdj_shared_msg_buffer_t ) );
+
+    shared_audio_state = ( zdj_shared_audio_state_t * )ZDJ_SHARED_AUDIO_STATE_ADDR;
+    memset( shared_audio_state, 0, sizeof( zdj_shared_audio_state_t ) );
 
     // boot_util has checked in - Linux has booted and inittab is executing.
     // Assume Linux on A-Core is high-functioning - go operational.
     PRINTF ( "Zero M7 Core going active\n\r" );
 
-    // For testing - config and activate dacs
-    // update_audio_out_settings_req = true;
-    // activate_audio_out_req = true;
-
     ////////////////////////////
     // Enter operational mode //
     ////////////////////////////
-
-    // Every 100 microsec (1kHz),
     //  - re-fill used audio I/O buffers
-    //  - sample the HMI
-    //  - process requested HMI flush
     //  - process requested display update
-    // The above 3 items are totally async - this system relies
-    // on being able to serve the hmi/display requests in a timely
+    // The above are totally async - this system relies
+    // on being able to serve the audio/display requests in a timely
     // manner based on a fast loop here.
     while ( 1 ) {
-        // Refill audio I/O buffers
-        // if( audio_buffers_needed( ) ) {
-        //     refill_audio_buffers( );
-        // }
-        if( update_audio_in_settings_req ) {
-            update_audio_in_settings_req = false;
-            update_adc_config( );
-        }
-        if( activate_audio_in_req ) {
-            activate_audio_in_req = false;
-            // activate_audio_in( );
-        }
-        if( deactivate_audio_in_req ) {
-            deactivate_audio_in_req = false;
-            // deactivate_audio_in( );
-        }
-        
-        if( update_audio_out_settings_req ) {
-            update_audio_out_settings_req = false;
-            update_dac_config( );
-        }
-        if( activate_audio_out_req ) {
-            activate_audio_out_req = false;
-            activate_audio_out( );
-        }
-        if( deactivate_audio_out_req ) {
-            deactivate_audio_out_req = false;
-            // deactivate_audio_out( );
-        }
-        
-        if ( activate_hmi_req ) {
-            activate_hmi_req = false;
-            hmi_is_active    = true;
-        }
-        if ( deactivate_hmi_req ) {
-            deactivate_hmi_req = false;
-            hmi_is_active      = false;
-        }
-        // If HMI is active, handle requested flush and read the muxes
-        if ( hmi_is_active ) {
-            // HMI Mux loop
-            // This may need to be broken up into smaller pieces to avoid
-            // blocking the audio buffer refill cycle
-            scan_hmi ( );
 
-            // If HMI Flush has been requested from A-Cores...
-            // (Note this is async w/HMI scan cycle and will only
-            // be requested by A-Cores every time an audio buffer ends)
-            if ( flush_hmi_req ) {
-                flush_hmi_req = false;
-                // Update HMI model and write to shared mem.
-                flush_hmi ( );
-            }
+        if( shared_audio_state->dac_needs_samples &&
+            shared_audio_state->adc_has_samples ) {
+        // if( shared_audio_state->dac_needs_samples ) {
+            // PRINTF( "n\n\r" );
+            shared_audio_state->dac_needs_samples = false;
+            shared_audio_state->adc_has_samples = false;
+
+            // Update cycle count info for A53 cores
+            shared_audio_state->cycle_count++;
+            shared_audio_state->miss_count++;
+            
+            // Copy ADC samples to shared audio state
+            // volatile int32_t * adc_buffer = (shared_audio_state->adc_back_buf == 0) ? adc_buf_0 : adc_buf_1;
+            // int32_t * shared_adc_buf = (int32_t*)ZDJ_SHARED_ADC_BUF;
+            // for( int i=0; i<shared_audio_state->buffer_len; i++ ) {
+            //     // grab the first 4 samples from the frame and shift out the garbage from ADC
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+0 ] = adc_buffer[ i*8+0 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+1 ] = adc_buffer[ i*8+1 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+2 ] = adc_buffer[ i*8+2 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+3 ] = adc_buffer[ i*8+3 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+4 ] = adc_buffer[ i*8+4 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+5 ] = adc_buffer[ i*8+5 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+6 ] = adc_buffer[ i*8+6 ];
+            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+7 ] = adc_buffer[ i*8+7 ];
+            //     // TODO confirm whether top or bottom 8 bits is garbage from ADC
+            // }
+            volatile int32_t * adc_buffer = (shared_audio_state->adc_back_buf == 0) ? adc_buf_0 : adc_buf_1;
+            memcpy( ZDJ_SHARED_ADC_BUF, (volatile int32_t *)adc_buffer, shared_audio_state->buffer_len * 8 * sizeof(int32_t) );
+
+            // // Copy DAC samples from shared audio state
+            int32_t * dac_buffer = (shared_audio_state->dac_back_buf == 0) ? dac_buf_0 : dac_buf_1;
+            memcpy( dac_buffer, ZDJ_SHARED_DAC_BUF, shared_audio_state->buffer_len * 4 * sizeof(int32_t) );
+
+            // // Tell the A core that there's an update
+            shared_audio_state->cycle_ready = true;
+        }
+        if( shared_msg_buffer->update_audio_cfg_req ) { 
+            shared_msg_buffer->update_audio_cfg_req = false;
+            // Reset DACs + ADCs w/ settings in shared audio_buf_state
+            configure_audio( shared_audio_state );
+            print_shared_audio_state_debug( );
+        }
+
+        if( shared_msg_buffer->activate_audio_req ) { 
+            PRINTF ( "activate audio\n\r" );
+            shared_msg_buffer->activate_audio_req = false;
+            shared_audio_state->cycle_count = 0;
+            shared_audio_state->miss_count = 0;
+            
+            start_audio( );
+
+            print_shared_audio_state_debug( );
+        }
+
+        if( shared_msg_buffer->deactivate_audio_req ) { 
+            PRINTF ( "deactivate audio\n\r" );
+            shared_msg_buffer->deactivate_audio_req = false;
+            stop_audio( );
+
+            print_shared_audio_state_debug( );
         }
 
         // Handle any direct display requests
-        if ( show_error_screen_req ) {
-            show_error_screen_req = false;
+        if ( shared_msg_buffer->show_error_screen_req ) {
+            shared_msg_buffer->show_error_screen_req = false;
             draw_error_screen ( );
-        }
-        if ( show_drive_screen_req ) {
-            show_drive_screen_req = false;
-            draw_drive_screen ( );
-        }
-        if ( show_dev_screen_req ) {
-            show_dev_screen_req = false;
-            draw_dev_screen ( );
-        }
-        if ( show_term_screen_req ) {
-            show_term_screen_req = false;
-            draw_term_screen ( );
         }
 
         // If a display update has been requested from A-Cores...
         // (Note that this is async w/HMI scan cycle and will happen
         // at set display frame rate (~50-100Hz))
-        if ( update_display_req ) {
-            // PRINTF ( "upd_req\n\r" );
-            update_display_req = false;
+        if ( shared_msg_buffer->update_display_req ) {
+            shared_msg_buffer->update_display_req = false;
             update_display ( );
         }
     }
@@ -322,38 +239,48 @@ void init_memory( void ) {
 }
 
 void init_rdc( void ) {
-    /* Move M7 core to specific RDC domain 1 */
-    rdc_domain_assignment_t assignment = {0};
-    uint8_t domainId                   = 0U;
 
-    domainId = RDC_GetCurrentMasterDomainId(RDC);
+    // M7/A53 share Domain 0
+    // rdc_domain_assignment_t assignment = {0};
+    // assignment.domainId = 0U; // M7 domain ID
+
+    // M7 to domain id
+    // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_M7, &assignment);
+
+    // SDMA3 to M7-owned
+    // SDMA5 to M7-owned
+
+    // AV Buffer memory shared between M7/A53 domains
+
+    // AV Buffer memory r/w access to M7 + A53 domains
+
+
+
+
+    // M7 = Domain 1, A53 = Domain 0
+
+
+    // // /* Move M7 core to specific RDC domain 1 */
+    // rdc_domain_assignment_t assignment = {0};
+    // uint8_t domainId                   = 0U;
+
+    // domainId = RDC_GetCurrentMasterDomainId(RDC);
     
-    if ((0x1U & RDC_GetPeriphAccessPolicy(RDC, kRDC_Periph_RDC, domainId)) != 0U)
-    {
-        assignment.domainId = BOARD_DOMAIN_ID;
-        RDC_SetMasterDomainAssignment(RDC, kRDC_Master_M7, &assignment);
+    // if ((0x1U & RDC_GetPeriphAccessPolicy(RDC, kRDC_Periph_RDC, domainId)) != 0U)
+    // {
+        // PRINTF( "assigning domains: %d\n\r", domainId );
+        // assignment.domainId = BOARD_DOMAIN_ID;
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_M7, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_PERIPH, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_BURST, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA1_SPBA1, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_PERIPH, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_BURST, &assignment);
         // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA3_SPBA2, &assignment);
-    }
-}
-
-void init_rpmsg ( void )
-{
-    PRINTF ( "run_rpmsg init\n\r" );
-    my_rpmsg             = rpmsg_lite_remote_init ( ( void * )RPMSG_LITE_SHMEM_BASE, RPMSG_LITE_LINK_ID, RL_NO_FLAGS );
-    my_rpmsg->link_state = RL_TRUE;
-
-    PRINTF ( "run_rpmsg create ept\n\r" );
-    my_ept = rpmsg_lite_create_ept ( my_rpmsg, LOCAL_EPT_ADDR, my_ept_read_cb,
-                                     // (void *)&has_received
-                                     NULL );
-
-    PRINTF ( "run_rpmsg NS announce\n\r" );
-    ( void )rpmsg_ns_announce ( my_rpmsg, my_ept, RPMSG_LITE_NS_ANNOUNCE_STRING, ( uint32_t )RL_NS_CREATE );
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA2_PERIPH, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA2_BURST, &assignment);
+        // RDC_SetMasterDomainAssignment(RDC, kRDC_Master_SDMA2_SPBA2, &assignment);
+    // }
 }
 
 void init_debug_console ( void ) {

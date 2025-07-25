@@ -17,6 +17,7 @@ set(CONFIG_FPU SP_FPU)
 set(CONFIG_KIT evkmimx8mn)
 
 set(CONFIG_USE_CMSIS_Include_core_cm true)
+# set(CONFIG_USE_CMSIS_DSP_Include true)
 # set(CONFIG_USE_CMSIS_Driver_Include_SPI true)
 # set(CONFIG_USE_RTE_Device true)
 set(CONFIG_USE_component_iuart_adapter true)

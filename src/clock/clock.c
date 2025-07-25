@@ -106,10 +106,11 @@ void init_clock ( void ) {
     CLOCK_SetRootDivider(kCLOCK_RootAudioAhb, 1U, 2U);                    /* Set root clock freq to 800MHZ/ 2= 400MHZ*/
     CLOCK_SetRootMux(kCLOCK_RootAudioAhb, kCLOCK_AudioAhbRootmuxSysPll2); /* switch AUDIO AHB to SYSTEM PLL1 */
 
-    CLOCK_SetRootMux(kCLOCK_RootSai3, kCLOCK_SaiRootmuxAudioPll2); /* Set SAI source to AUDIO PLL1 393215996HZ*/
-    CLOCK_SetRootDivider(kCLOCK_RootSai3, 4U, 16U);                /* Set root clock to 393215996HZ / 16 = 24.575999M */
+    CLOCK_SetRootMux(kCLOCK_RootSai3, kCLOCK_SaiRootmuxAudioPll2); /* Set SAI source to AUDIO PLL2 393215996HZ*/
+    CLOCK_SetRootDivider(kCLOCK_RootSai3, ZDJ_PLL2_PRE_DIV, ZDJ_PLL2_POST_DIV);  /* Set root clock to 393215996HZ / (PRE_DIV * POST_DIV) */
 
     CLOCK_SetRootMux(kCLOCK_RootSai5, kCLOCK_SaiRootmuxAudioPll2); /* Set SAI source to AUDIO PLL1 393215996HZ*/
+    // CLOCK_SetRootDivider(kCLOCK_RootSai5, 1U, 16U); 
     CLOCK_SetRootDivider(kCLOCK_RootSai5, 1U, 16U);                /* Set root clock to 393215996HZ / 16 = 24.575999M */
 
     CLOCK_SetRootMux(kCLOCK_RootI2c2, kCLOCK_I2cRootmuxSysPll1Div5); /* Set I2C source to SysPLL1 Div5 160MHZ */
@@ -117,15 +118,7 @@ void init_clock ( void ) {
 
     CLOCK_SetRootDivider(kCLOCK_RootUart4, 1U, 1U);                     /* Set root clock freq to 80MHZ/ 1= 80MHZ */
     CLOCK_SetRootMux(kCLOCK_RootUart4, kCLOCK_UartRootmuxSysPll1Div10); /* Set UART source to SysPLL1 Div10 80MHZ */
-
-    // CLOCK_SetRootDivider(kCLOCK_Sdma2, 1U, 2U);                    /* Set root clock freq to 800MHZ/ 2= 400MHZ*/
-    // CLOCK_SetRootMux( kCLOCK_Sdma2, kCLOCK_AhbRootmuxSysPll1Div6 ); /* switch AUDIO AHB to SYSTEM */
-    // CLOCK_EnableClock( kCLOCK_Sdma2 );
-    // CLOCK_EnableClock( kCLOCK_Sdma1 );
-
-    // CLOCK_SetRootMux( kCLOCK_Sdma1, kCLOCK_EcspiRootmuxSysPll1 ); /* Set ECSPI1 source to SYSTEM PLL1 800MHZ */
-    // CLOCK_SetRootDivider( kCLOCK_Sdma1, 1U, 1U );                 /* Set root clock to 800MHZ / 10 = 80MHZ */
-
+    
     CLOCK_SetRootMux( kCLOCK_RootEcspi2, kCLOCK_EcspiRootmuxSysPll1 ); /* Set ECSPI1 source to SYSTEM PLL1 800MHZ */
     CLOCK_SetRootDivider( kCLOCK_RootEcspi2, 2U, 5U );                 /* Set root clock to 800MHZ / 10 = 80MHZ */
 

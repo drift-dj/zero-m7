@@ -17,3 +17,6 @@ void i2c_read( i2c_master_transfer_t * xfer );
 
 char i2c_pcm5122_read( char addr, uint32_t reg );
 void i2c_pcm5122_write( char addr, uint32_t reg, char val );
+
+char i2c_pcm1862_read( char addr, uint32_t reg );
+void i2c_pcm1862_write( char addr, uint32_t reg, char val );

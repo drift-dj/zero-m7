@@ -15,5 +15,7 @@ extern int pcm5122_id;
 #define PCM5122_I2S_FORMAT_TDM_SLOT_16 16 // TDM Slot 0
 #define PCM5122_I2S_FORMAT_TDM_SLOT_32 32 // TDM Slot 0
 
-// void init_dacs ( void );
-// void activate_pcm5122 ( void );
+void pcm5122_reset( void );
+void pcm5122_unmute( void );
+
+void pcm5122_print_debug( void );

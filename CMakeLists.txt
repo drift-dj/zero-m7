@@ -55,8 +55,10 @@ include(${CMAKE_SOURCE_DIR}/cmake/nxp_config.cmake)
 target_sources(${TARGET_NAME} PRIVATE
 	# Zero Project Sources
 	"${CMAKE_SOURCE_DIR}/src/audio/audio.c"
-	"${CMAKE_SOURCE_DIR}/src/audio/audio_dacs.c"
+	"${CMAKE_SOURCE_DIR}/src/audio/audio_dac.c"
 	"${CMAKE_SOURCE_DIR}/src/audio/audio_adc.c"
+	"${CMAKE_SOURCE_DIR}/src/audio/driver/pcm1865.c"
+	"${CMAKE_SOURCE_DIR}/src/audio/driver/pcm5122.c"
 	"${CMAKE_SOURCE_DIR}/src/clock/clock.c"
 	"${CMAKE_SOURCE_DIR}/src/display/display.c"
 	"${CMAKE_SOURCE_DIR}/src/display/ssd1322/ssd1322.c"

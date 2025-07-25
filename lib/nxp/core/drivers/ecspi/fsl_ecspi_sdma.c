@@ -81,6 +81,8 @@ static void SDMA_EcspiMasterCallback(sdma_handle_t *sdmaHandle,
     assert(sdmaHandle != NULL);
     assert(g_ecspiSdmaPrivateHandle != NULL);
 
+    // PRINTF( "SDMA_EcspiMasterCallback 0\n\r" );
+
     ecspi_master_sdma_private_handle_t *ecspiSdmaPrivateHandle;
 
     ecspiSdmaPrivateHandle = (ecspi_master_sdma_private_handle_t *)g_ecspiSdmaPrivateHandle;
@@ -326,7 +328,7 @@ void ECSPI_SlaveTransferCreateHandleSDMA(ECSPI_Type *base,
  */
 status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle, ecspi_transfer_t *xfer)
 {
-    PRINTF( "ECSPI_MasterTransferSDMA 0 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 0 \n\r" );
     assert((base != NULL) && (handle != NULL) && (xfer != NULL));
 
     sdma_transfer_config_t xferConfig = {0U};
@@ -338,7 +340,7 @@ status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle,
         return kStatus_ECSPI_Busy;
     }
 
-    PRINTF( "ECSPI_MasterTransferSDMA 1 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 1 \n\r" );
     /* Check if the input arguments valid */
     if (((xfer->txData == NULL) && (xfer->rxData == NULL)) || (xfer->dataSize == 0U))
     {
@@ -349,7 +351,7 @@ status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle,
 
     ECSPI_SetChannelSelect(base, xfer->channel);
 
-    PRINTF( "ECSPI_MasterTransferSDMA 2 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 2 \n\r" );
 
 #if defined(FSL_FEATURE_SOC_SPBA_COUNT) && (FSL_FEATURE_SOC_SPBA_COUNT > 0)
     bool isSpba = SDMA_IsPeripheralInSPBA((uint32_t)base);
@@ -360,7 +362,7 @@ status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle,
     }
 #endif /* FSL_FEATURE_SOC_SPBA_COUNT */
 
-    PRINTF( "ECSPI_MasterTransferSDMA 3 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 3 \n\r" );
 
     /* Prepare transfer. */
     SDMA_PrepareTransfer(&xferConfig, (uint32_t)xfer->txData, (uint32_t) & (base->TXDATA), sizeof(uint8_t),
@@ -369,11 +371,11 @@ status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle,
 
     /* Submit transfer. */
 
-    PRINTF( "ECSPI_MasterTransferSDMA 3.1 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 3.1 \n\r" );
 
     SDMA_SubmitTransfer(handle->txSdmaHandle, &xferConfig);
 
-    PRINTF( "ECSPI_MasterTransferSDMA 4 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 4 \n\r" );
 
     /* Prepare transfer. */
     SDMA_PrepareTransfer(&xferConfig, (uint32_t) & (base->RXDATA), (uint32_t)xfer->rxData, sizeof(uint8_t),
@@ -382,18 +384,20 @@ status_t ECSPI_MasterTransferSDMA(ECSPI_Type *base, ecspi_sdma_handle_t *handle,
     /* Submit transfer. */
     SDMA_SubmitTransfer(handle->rxSdmaHandle, &xferConfig);
     /* Start Rx transfer */
+    // PRINTF( "ECSPI_MasterTransferSDMA 4.1 \n\r" );
     handle->rxInProgress = true;
     SDMA_StartTransfer(handle->rxSdmaHandle);
+    // PRINTF( "ECSPI_MasterTransferSDMA 4.2 \n\r" );
     ECSPI_EnableDMA(base, kECSPI_RxDmaEnable, true);
 
-    PRINTF( "ECSPI_MasterTransferSDMA 5 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 5 \n\r" );
 
     /* Start Tx transfer */
     handle->txInProgress = true;
     SDMA_StartTransfer(handle->txSdmaHandle);
     ECSPI_EnableDMA(base, kECSPI_TxDmaEnable, true);
 
-    PRINTF( "ECSPI_MasterTransferSDMA 6 \n\r" );
+    // PRINTF( "ECSPI_MasterTransferSDMA 6 \n\r" );
 
     return kStatus_Success;
 }

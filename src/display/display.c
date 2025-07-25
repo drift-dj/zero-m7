@@ -87,50 +87,36 @@ static uint32_t bitmap_term[ 2*5 ] = {
 // clang-format on
 
 #define ECSPI_TRANSFER_BAUDRATE 30000000U
-// #define ECSPI_TRANSFER_BAUDRATE 1000000U
 #define ECSPI_CLK_FREQ                                                                                 \
     ( CLOCK_GetPllFreq ( kCLOCK_SystemPll1Ctrl ) / ( CLOCK_GetRootPreDivider ( kCLOCK_RootEcspi2 ) ) / \
       ( CLOCK_GetRootPostDivider ( kCLOCK_RootEcspi2 ) ) )
 
-// #define BITS_PER_PIXEL   8
-// #define BUF_DATA_BITS    32
-// #define PIXELS_PER_INDEX BUF_DATA_BITS / BITS_PER_PIXEL
-// #define BUF_COUNT        SSD1322_PIXELCOUNT / 4
-// #define BUF_BYTES        BUF_COUNT * 4
+void ECSPI_MasterUserCallback(ECSPI_Type *base, ecspi_master_handle_t *handle, status_t status, void *userData);
 
-AT_NONCACHEABLE_SECTION_ALIGN_INIT(ecspi_sdma_handle_t ecspi_sdma_handle, 4) = {0};
-AT_NONCACHEABLE_SECTION_ALIGN(sdma_handle_t dma_spi_tx_handle, 4) = {0};
-AT_NONCACHEABLE_SECTION_ALIGN(sdma_handle_t dma_spi_rx_handle, 4) = {0};
-AT_NONCACHEABLE_SECTION_ALIGN(sdma_context_data_t dma_spi_context, 4) = {0};
-void ecspi_sdma_callback( ECSPI_Type *base, ecspi_sdma_handle_t *handle, status_t status, void *userData ) {
-    PRINTF( "dcb\n\r" );
-}
+ecspi_master_handle_t g_m_handle;
 
 uint32_t spi_tx_data [ SSD1322_PIXELCOUNT / 4 ] = { 0 };
 uint32_t spi_rx_data [ SSD1322_PIXELCOUNT / 4 ] = { 0 };
-// ecspi_master_handle_t *spi_handle;
 
-
-// ecspi_sdma_handle_t *ecspi_sdma_handle;
-// sdma_handle_t *dma_tx_handle;
-// sdma_handle_t *dma_rx_handle;
-// sdma_context_data_t * dma_context;
-
-
-// #define DRIVER_MASTER_SPI          Driver_SPI2
-// #define DRIVER_MASTER_SPI_DMA_BASE SDMAARM1
-// #define EXAMPLE_MASTER_SPI_BASE    ECSPI2
-// #define TRANSFER_SIZE     SSD1322_PIXELCOUNT
-// #define TRANSFER_BAUDRATE 8000000U
-
-// AT_NONCACHEABLE_SECTION_ALIGN_INIT( uint32_t spi_tx_data [ SSD1322_PIXELCOUNT / 4 ], 4) = { 0 };
-// AT_NONCACHEABLE_SECTION_ALIGN_INIT( uint32_t spi_rx_data [ SSD1322_PIXELCOUNT / 4 ], 4) = { 0 };
-
-uint32_t *a_core_pixel_buffer;
+uint32_t * a_core_pixel_buffer;
 
 void _clear_spi_data ( void );
-uint32_t ECSPI2_GetFreq( void );
-void _spi_callback ( uint32_t event );
+
+void ECSPI_MasterUserCallback(ECSPI_Type *base, ecspi_master_handle_t *handle, status_t status, void *userData)
+{
+    if (status == kStatus_Success)
+    {
+        // isTransferCompleted = true;
+        return;
+    }
+
+    PRINTF( "dispi err\n\r" );
+    if (status == kStatus_ECSPI_HardwareOverFlow)
+    {
+        PRINTF("Hardware overflow occurred in this transfer. \r\n");
+    }
+}
+
 
 void init_display ( void )
 {
@@ -143,13 +129,22 @@ void init_display ( void )
     // Display 15V PSU enable
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO05_GPIO1_IO05, 0U );
     IOMUXC_SetPinConfig ( IOMUXC_GPIO1_IO05_GPIO1_IO05,
-                          IOMUXC_SW_PAD_CTL_PAD_PUE ( 0U ) | IOMUXC_SW_PAD_CTL_PAD_PE ( 1U ) );
+                          IOMUXC_SW_PAD_CTL_PAD_PUE ( 0U ) | 
+                          IOMUXC_SW_PAD_CTL_PAD_PE ( 1U ) |
+                          IOMUXC_SW_PAD_CTL_PAD_DSE( 0U ) |
+                          IOMUXC_SW_PAD_CTL_PAD_FSEL( 0U ) );
     GPIO_PinInit ( GPIO1, GPIO_PIN_DISPLAY_61093_EN, &config );
     // Display Data/Command line enable
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO11_GPIO1_IO11, 0U );
+    IOMUXC_SetPinConfig ( IOMUXC_GPIO1_IO11_GPIO1_IO11,
+                          IOMUXC_SW_PAD_CTL_PAD_DSE( 0U ) |
+                          IOMUXC_SW_PAD_CTL_PAD_FSEL( 0U ) );
     GPIO_PinInit ( GPIO1, GPIO_PIN_DISPLAY_DAT_CMD, &config );
     // Display Reset line enable
     IOMUXC_SetPinMux ( IOMUXC_GPIO1_IO14_GPIO1_IO14, 0U );
+    IOMUXC_SetPinConfig ( IOMUXC_GPIO1_IO14_GPIO1_IO14,
+                          IOMUXC_SW_PAD_CTL_PAD_DSE( 0U ) |
+                          IOMUXC_SW_PAD_CTL_PAD_FSEL( 0U ) );
     GPIO_PinInit ( GPIO1, GPIO_PIN_DISPLAY_61093_RST, &config );
 
 
@@ -161,37 +156,7 @@ void init_display ( void )
     spi_config->burstLength    = 8;
     ECSPI_MasterInit ( ECSPI2, spi_config, ECSPI_CLK_FREQ );
 
-    // OLD CMSIS driver -- deprecated
-    // DRIVER_MASTER_SPI.Initialize( _spi_callback );
-    // DRIVER_MASTER_SPI.PowerControl( ARM_POWER_FULL );
-    // DRIVER_MASTER_SPI.Control( ARM_SPI_MODE_MASTER, TRANSFER_BAUDRATE );
-    // DRIVER_MASTER_SPI.Control( ARM_SPI_DATA_BITS(8U), 0 );
-
-    // /* Init the SDMA module */
-    // sdma_config_t sdmaConfig;
-    // SDMA_GetDefaultConfig(&sdmaConfig );
-    // sdmaConfig.ratio = kSDMA_ARMClockFreq;
-    // SDMA_Init( SDMAARM1, &sdmaConfig );
-
-    // SDMA_CreateHandle (&dma_spi_tx_handle, SDMAARM1, 2, &dma_spi_context );
-    // SDMA_SetChannelPriority ( SDMAARM1, 1, 4 );
-    // dma_spi_tx_handle.eventSource = 3;
-
-    // SDMA_CreateHandle ( &dma_spi_rx_handle, SDMAARM1, 3, &dma_spi_context );
-    // SDMA_SetChannelPriority ( SDMAARM1, 2, 3 );
-    // dma_spi_rx_handle.eventSource = 2;
-
-    // ECSPI_MasterTransferCreateHandleSDMA ( 
-    //     ECSPI2, 
-    //     &ecspi_sdma_handle,
-    //     ecspi_sdma_callback, // No callback
-    //     NULL,        // No user data for callback
-    //     &dma_spi_tx_handle, &dma_spi_rx_handle,
-    //     3, // ECSPI2 Tx Event
-    //     2, // ECSPI2 Rx Event
-    //     1, // tx_chan
-    //     2  // rx_chan
-    // );
+    ECSPI_MasterTransferCreateHandle(ECSPI2, &g_m_handle, ECSPI_MasterUserCallback, NULL);
 
     // Run panel reset sequence.
     reset_display ( );
@@ -202,20 +167,25 @@ void init_display ( void )
     send_display_command ( SSD1322_WRITERAM );
     GPIO_PinWrite ( GPIO1, GPIO_PIN_DISPLAY_DAT_CMD, 1 ); // Dat/CMD to data
     
+    SDK_DelayAtLeastUs ( 100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY ); 
+
     // Init SPI for sending pixels
     ecspi_master_config_t *spi_data_config = malloc ( sizeof ( ecspi_master_config_t ) );
     ECSPI_MasterGetDefaultConfig ( spi_data_config );
     spi_data_config->baudRate_Bps   = ECSPI_TRANSFER_BAUDRATE;
     spi_data_config->enableLoopback = false;
-    spi_data_config->burstLength    = 32;
+    // spi_data_config->burstLength    = 32;
+    spi_data_config->burstLength    = 512;
     ECSPI_MasterInit ( ECSPI2, spi_data_config, ECSPI_CLK_FREQ );
+
+    ECSPI_MasterTransferCreateHandle(ECSPI2, &g_m_handle, ECSPI_MasterUserCallback, NULL);
 
     _clear_spi_data( );
 }
 
 void _clear_spi_data ( void )
 {
-    // for ( int i = 0; i < SSD1322_PIXELCOUNT / 4; i++ ) { spi_tx_data [ i ] = 0; }
+    for ( int i = 0; i < SSD1322_PIXELCOUNT / 4; i++ ) { spi_tx_data [ i ] = 0; }
     for ( int i = 0; i < SSD1322_PIXELCOUNT / 4; i++ ) { a_core_pixel_buffer [ i ] = 0; }
 }
 
@@ -230,7 +200,7 @@ void draw_boot_screen ( void )
     for ( int row = 0; row < 21; row++ ) {
         int cur_row = ( start_row + row ) * word_width;
         for ( int word = 0; word < 6; word++ ) {
-            // spi_tx_data [ cur_row + start_word + word ] = bitmap_logo [ ( row * 6 ) + word ];
+            spi_tx_data [ cur_row + start_word + word ] = bitmap_logo [ ( row * 6 ) + word ];
             a_core_pixel_buffer [ cur_row + start_word + word ] = bitmap_logo [ ( row * 6 ) + word ];
         }
     }
@@ -249,6 +219,7 @@ void draw_error_screen ( void )
     for ( int row = 0; row < 9; row++ ) {
         int cur_row = ( start_row + row ) * word_width;
         for ( int word = 0; word < 3; word++ ) {
+            spi_tx_data [ cur_row + start_word + word ] = bitmap_err [ ( row * 3 ) + word ];
             a_core_pixel_buffer [ cur_row + start_word + word ] = bitmap_err [ ( row * 3 ) + word ];
         }
     }
@@ -313,10 +284,9 @@ void draw_dev_screen ( void )
 void update_display ( void )
 {
     // PRINTF ( "update_display\n\r" );
-    // _clear_spi_data ( );
     // At boot, we draw the splash screen then go to sleep until the A53 software wakes us up.
     // Pack the display buffer
-    // memcpy ( &spi_tx_data, a_core_pixel_buffer, SSD1322_PIXELCOUNT / 4 );
+    memcpy ( &spi_tx_data, a_core_pixel_buffer, SSD1322_PIXELCOUNT );
     // get in_pixels from A53-side, pack 4 1-byte pixels into each uint32_t
     send_display_pixel_buf ( );
 }
@@ -330,23 +300,10 @@ void send_display_command ( uint8_t cmd )
     /*Start master transfer*/
     ecspi_transfer_t xfer;
     xfer.txData   = ( uint32_t * )txData;
-    xfer.rxData   = NULL;
+    xfer.rxData   = spi_rx_data;
     xfer.dataSize = 1;
     xfer.channel  = kECSPI_Channel0;
-    ECSPI_MasterTransferBlocking ( ECSPI2, &xfer );
-
-    // ecspi_transfer_t spi_dma_xfer;
-    // uint8_t txData [ 1 ] = { cmd };
-    // spi_dma_xfer.txData   = ( uint32_t * )txData;
-    // spi_dma_xfer.rxData   = NULL;
-    // spi_dma_xfer.dataSize = 1;
-    // spi_dma_xfer.channel  = kECSPI_Channel0;
-    // status_t s = ECSPI_MasterTransferSDMA( ECSPI2, &ecspi_sdma_handle, &spi_dma_xfer );
-    // PRINTF( "c:%d\n\r", s );
-
-    // DRIVER_MASTER_SPI.Send( &cmd, 1 );
-    // status_t s = DRIVER_MASTER_SPI.Send( &cmd, 1 );
-    // PRINTF( "c:%d\n\r", s );
+    ECSPI_MasterTransferNonBlocking(ECSPI2, &g_m_handle, &xfer);
 }
 
 // Note: Display SPI must not be in DMA mode
@@ -357,60 +314,19 @@ void send_display_byte ( uint8_t data )
     uint8_t txData [ 1 ] = { data };
     ecspi_transfer_t xfer;
     xfer.txData   = ( uint32_t * )txData;
-    xfer.rxData   = NULL;
+    xfer.rxData   = spi_rx_data;
     xfer.dataSize = 1;
     xfer.channel  = kECSPI_Channel0;
-    ECSPI_MasterTransferBlocking ( ECSPI2, &xfer );
-
-    // ecspi_transfer_t spi_dma_xfer;
-    // uint8_t txData [ 1 ] = { data };
-    // spi_dma_xfer.txData   = ( uint32_t * )txData;
-    // spi_dma_xfer.rxData   = NULL;
-    // spi_dma_xfer.dataSize = 1;
-    // spi_dma_xfer.channel  = kECSPI_Channel0;
-    // status_t s = ECSPI_MasterTransferSDMA( ECSPI2, &ecspi_sdma_handle, &spi_dma_xfer );
-    // PRINTF( "b:%d\n\r", s );
-
-    // status_t s = DRIVER_MASTER_SPI.Send( &data, 1 );
-    // PRINTF( "b:%d\n\r", s );
+    ECSPI_MasterTransferNonBlocking(ECSPI2, &g_m_handle, &xfer);
 }
 
 // Note: Display SPI must be in DMA mode
 void send_display_pixel_buf ( void )
 {
-    // Non DMA transfer
     ecspi_transfer_t xfer;
-    // xfer.txData   = &spi_tx_data;
-    xfer.txData   = a_core_pixel_buffer;
-    xfer.rxData   = NULL;
+    xfer.txData = spi_tx_data;
+    xfer.rxData = spi_rx_data;
     xfer.dataSize = 2048;
-    xfer.channel  = kECSPI_Channel0;
-    ECSPI_MasterTransferBlocking(ECSPI2, &xfer);
-    
-
-    // Old deprecated CMSIS DMA transfer
-    // DRIVER_MASTER_SPI.Transfer( spi_tx_data, spi_rx_data, SSD1322_PIXELCOUNT );
-    // status_t s = DRIVER_MASTER_SPI.Send( spi_tx_data, SSD1322_PIXELCOUNT );
-    // PRINTF( "d:%d\n\r", s );
-
-    // Non-CMSIS DMA transfer
-    // ecspi_transfer_t spi_dma_xfer;
-    // spi_dma_xfer.txData   = (uint32_t*)&spi_tx_data;
-    // spi_dma_xfer.rxData   = (uint32_t*)&spi_rx_data;
-    // spi_dma_xfer.dataSize = SSD1322_PIXELCOUNT;
-    // spi_dma_xfer.channel  = kECSPI_Channel0;
-    // status_t s = ECSPI_MasterTransferSDMA( ECSPI2, &ecspi_sdma_handle, &spi_dma_xfer );
-    // PRINTF( "s:%d\n\r", s );
-}
- 
-uint32_t ECSPI2_GetFreq( void )
-{
-    return (CLOCK_GetPllFreq(kCLOCK_SystemPll1Ctrl) / (CLOCK_GetRootPreDivider(kCLOCK_RootEcspi2)) /
-            (CLOCK_GetRootPostDivider(kCLOCK_RootEcspi2)));
-}
-
-void _spi_callback ( uint32_t event ) {
-    /* user code */
-    // isTransferCompleted = true;
-    PRINTF("cb\r\n");
+    xfer.channel  = kECSPI_Channel0;    
+    ECSPI_MasterTransferNonBlocking(ECSPI2, &g_m_handle, &xfer);
 }
