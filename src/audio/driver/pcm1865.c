@@ -34,7 +34,35 @@ void pcm1865_reset( void ) {
     i2c_pcm1862_write( ADC_ADDR, PCM186X_ADC2_INPUT_SEL_L, 0x02 );
     i2c_pcm1862_write( ADC_ADDR, PCM186X_ADC2_INPUT_SEL_R, 0x02 );
 
+    // Disable HPF
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_FILTER_MUTE_CTRL, 0x0 );
+
+    // Set Gain
+    
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_DPGA_GAIN_CTRL, 0xF );
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH1_L, 0x60 );
+
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH2_R, 0xE8 );
+
     pcm1865_print_debug( );
+}
+
+void pcm1865_configure( void ) {
+    PRINTF ( "pcm1865_configure\n\r" );
+
+    // Disable HPF
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_FILTER_MUTE_CTRL, 0x0 );
+
+    // Set Gain
+    
+    // Manual gain map for apga
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_DPGA_GAIN_CTRL, 0xF );
+    // Manual gain map for dpga+apga
+    // i2c_pcm1862_write( ADC_ADDR, PCM186X_DPGA_GAIN_CTRL, 0xFF );
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH1_L, shared_audio_state->adc_cfg_gain_0 );
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH1_R, shared_audio_state->adc_cfg_gain_1 );
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH2_L, shared_audio_state->adc_cfg_gain_2 );
+    i2c_pcm1862_write( ADC_ADDR, PCM186X_PGA_VAL_CH2_R, shared_audio_state->adc_cfg_gain_3 );
 }
 
 

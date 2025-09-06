@@ -115,20 +115,6 @@ int main ( void )
             shared_audio_state->miss_count++;
             
             // Copy ADC samples to shared audio state
-            // volatile int32_t * adc_buffer = (shared_audio_state->adc_back_buf == 0) ? adc_buf_0 : adc_buf_1;
-            // int32_t * shared_adc_buf = (int32_t*)ZDJ_SHARED_ADC_BUF;
-            // for( int i=0; i<shared_audio_state->buffer_len; i++ ) {
-            //     // grab the first 4 samples from the frame and shift out the garbage from ADC
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+0 ] = adc_buffer[ i*8+0 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+1 ] = adc_buffer[ i*8+1 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+2 ] = adc_buffer[ i*8+2 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+3 ] = adc_buffer[ i*8+3 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+4 ] = adc_buffer[ i*8+4 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+5 ] = adc_buffer[ i*8+5 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+6 ] = adc_buffer[ i*8+6 ];
-            //     ((int32_t*)ZDJ_SHARED_ADC_BUF)[ i*8+7 ] = adc_buffer[ i*8+7 ];
-            //     // TODO confirm whether top or bottom 8 bits is garbage from ADC
-            // }
             volatile int32_t * adc_buffer = (shared_audio_state->adc_back_buf == 0) ? adc_buf_0 : adc_buf_1;
             memcpy( ZDJ_SHARED_ADC_BUF, (volatile int32_t *)adc_buffer, shared_audio_state->buffer_len * 8 * sizeof(int32_t) );
 
@@ -178,6 +164,9 @@ int main ( void )
             shared_msg_buffer->update_display_req = false;
             update_display ( );
         }
+
+        // Sample the next pot from the max11601
+        update_hmi_pot_scan( );
     }
 }
 

@@ -17,5 +17,6 @@ extern int pcm5122_id;
 
 void pcm5122_reset( void );
 void pcm5122_unmute( void );
+void pcm5122_configure( void );
 
 void pcm5122_print_debug( void );

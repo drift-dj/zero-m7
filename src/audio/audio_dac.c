@@ -95,6 +95,7 @@ void start_dac( void ) {
     dac_sai_xfer.data = (uint8_t*)dac_buf_0;
     // dac_sai_xfer.dataSize = m7_audio_state.buffer_len * 4 * sizeof(int32_t); // buffer_len * 4 32-bit
     dac_sai_xfer.dataSize = shared_audio_state->buffer_len * 4 * sizeof(int32_t); // buffer_len * 4 32-bit
+    // dac_sai_xfer.dataSize = 256 * 4 * sizeof(int32_t); 
     SAI_TransferSendNonBlocking( I2S3, &dac_sai_handle, &dac_sai_xfer);
      
     // PRINTF( "start_dac done: 0x%x\n\r", I2S3->MCR );

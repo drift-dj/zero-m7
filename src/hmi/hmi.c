@@ -8,6 +8,8 @@
 #include "fsl_iomuxc.h"
 #include "pin_mux.h"
 
+#define POT_MUX_ADDR 0x64
+
 // typedef enum {
 //     GPIO_PIN_HMI_MUX_ENCO_B  = 6,
 //     GPIO_PIN_HMI_MUX_ADDR_1  = 8,
@@ -82,6 +84,9 @@ void init_hmi ( void )
     // for( int i=0; i<8; i++ ) {
     //     e_scans[ i ] = calloc( 1, sizeof( enco_scan_model_t ) );
     // }
+
+    // Write init byte to pot mux ADC.
+    i2c_max11601_write( POT_MUX_ADDR, 0xA2, 0x07 );
 }
 
 void scan_hmi ( void )
@@ -172,3 +177,20 @@ void flush_hmi ( void )
 //     e_scans[ ae_map ]->upval += quad_mat[ e_scans[ ae_map ]->presam * 4 + e_scans[ ae_map ]->cursam ];
 //     e_scans[ ae_map ]->presam = e_scans[ ae_map ]->cursam;
 // }
+
+void update_hmi_pot_scan( void ) {
+    // Write addr
+    i2c_max11601_write( POT_MUX_ADDR, 0xA2, 0x61 );
+    // Read val
+    shared_hmi_state_model->fade_1_state = i2c_max11601_read( POT_MUX_ADDR, 0xA2 );
+
+    // Write addr
+    i2c_max11601_write( POT_MUX_ADDR, 0xA2, 0x63 );
+    // Read val
+    shared_hmi_state_model->xfade_state = i2c_max11601_read( POT_MUX_ADDR, 0xA2 );
+
+    // Write addr
+    i2c_max11601_write( POT_MUX_ADDR, 0xA2, 0x65 );
+    // Read val
+    shared_hmi_state_model->fade_2_state = i2c_max11601_read( POT_MUX_ADDR, 0xA2 );
+}

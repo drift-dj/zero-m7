@@ -42,6 +42,10 @@ void pcm5122_unmute( void ) {
     i2c_pcm5122_write( DAC_HP_ADDR, PCM512x_MUTE, 0x0 );
 }
 
+void pcm5122_configure( void ) {
+    PRINTF ( "pcm5122_configure\n\r" );
+}
+
 
 void pcm5122_print_debug( void ) {
     // Read clock/div status

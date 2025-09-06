@@ -36,3 +36,4 @@ extern hmi_m7_state_model_t *shared_hmi_state_model;
 void init_hmi ( void );
 void scan_hmi ( void );
 void flush_hmi ( void );
+void update_hmi_pot_scan( void );

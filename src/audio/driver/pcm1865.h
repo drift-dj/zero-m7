@@ -10,5 +10,5 @@
 extern int pcm1865_id;
 
 void pcm1865_reset( void );
-
+void pcm1865_configure( void );
 void pcm1865_print_debug( void );

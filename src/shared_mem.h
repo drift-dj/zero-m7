@@ -72,6 +72,11 @@ typedef struct {
     uint8_t dac_cfg_volume_3; // Pad (0=+24db/255=-∞db) for HP DAC R
     uint8_t dac_cfg_standby_0; // Power down LR DAC
     uint8_t dac_cfg_standby_1; // Pover down HP DAC
+    uint8_t adc_cfg_gain_0; // PGA value for adc 0
+    uint8_t adc_cfg_gain_1; // PGA value for adc 0
+    uint8_t adc_cfg_gain_2; // PGA value for adc 0
+    uint8_t adc_cfg_gain_3; // PGA value for adc 0
+    uint8_t adc_cfg_standby; // Power down ADC
 } zdj_shared_audio_state_t;
 
 typedef struct {

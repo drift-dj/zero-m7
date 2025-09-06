@@ -30,26 +30,8 @@ void init_audio ( void ) {
 }
 
 void configure_audio( zdj_shared_audio_state_t * shared_audio_state ) {
-
-    
-    // i2c_pcm5122_write( DAC_HP_ADDR, PCM512x_POWER, PCM5122_POWER_RESUME );
-
-    // Store the request DAC buffer length for use setting up SDMA systems.
-    // shared_audio_state->buffer_len = buffer_len;
-    
-    // Start the DAC clocks
-    // char res;
-    // res = i2c_pcm5122_read( DAC_HP_ADDR, PCM512x_CLOCK_STATUS );
-    // PRINTF ( "CLK_STAT pre: 0x%x\n\r", res );
-    // PRINTF( "Powering up DACs\n\r" );
-    // i2c_pcm5122_write( DAC_LR_ADDR, PCM512x_POWER, PCM5122_POWER_RESUME );
-    // i2c_pcm5122_write( DAC_HP_ADDR, PCM512x_POWER, PCM5122_POWER_RESUME );
-    // SDK_DelayAtLeastUs ( 100000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-
-    // res = i2c_pcm5122_read( DAC_HP_ADDR, PCM512x_CLOCK_STATUS );
-    // PRINTF ( "CLK_STAT post: 0x%x\n\r", res );
-
-
+    pcm1865_configure( );
+    pcm5122_configure( );
 }
 
 void start_audio ( void ) {
