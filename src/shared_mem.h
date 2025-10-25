@@ -80,6 +80,7 @@ typedef struct {
 } zdj_shared_audio_state_t;
 
 typedef struct {
+    int32_t fac_reset;
     int32_t m_avail;
     int32_t m_flags;
     int32_t a_avail;

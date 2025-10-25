@@ -84,6 +84,20 @@ static uint32_t bitmap_term[ 2*5 ] = {
     0xFF000000, 0xFFFFFF00
 };
 
+static uint32_t bitmap_fac_reset[ 5*11 ] = {
+    0x00000000, 0xFFFFFF00, 0x00000000, 0x00000000, 0x00000000,
+    0x00FF0000, 0xFFFF0000, 0x00000000, 0x00000000, 0x00000000,
+    0xFF000000, 0xFF00FF00, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000,
+    0xFF000000, 0x0000FF00, 0x00000000, 0x00000000, 0xFF000000,
+    0xFF000000, 0x0000FF00, 0xFF0000FF, 0xFFFF0000, 0xFF000000,
+    0x00FF0000, 0x00FF0000, 0xFF00FF00, 0x0000FF00, 0xFF000000,
+    0x0000FFFF, 0xFF0000FF, 0xFF00FF00, 0xFF00FF00, 0xFF000000,
+    0x00000000, 0x00000000, 0x0000FF00, 0x0000FF00, 0xFF000000,
+    0x0000FF00, 0xFF00FF00, 0xFF0000FF, 0xFFFF0000, 0xFF000000,
+    0x0000FF00, 0x00000000, 0x00000000, 0x00000000, 0xFF000000,
+    0x000000FF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000
+};
+
 // clang-format on
 
 #define ECSPI_TRANSFER_BAUDRATE 30000000U
@@ -275,6 +289,26 @@ void draw_dev_screen ( void )
         int cur_row = ( start_row + row ) * word_width;
         for ( int word = 0; word < 4; word++ ) {
             a_core_pixel_buffer [ cur_row + start_word + word ] = bitmap_dev [ ( row * 4 ) + word ];
+        }
+    }
+    // Send pixels to display
+    send_display_pixel_buf ( );
+}
+
+void draw_fac_reset_screen ( void )
+{
+    PRINTF( "Drawing fatory reset icon\n\r" );
+    _clear_spi_data ( );
+
+    int word_width = 32;
+    int start_row  = 25;
+    int start_word = 13;
+    // Copy boot bitmap to spi_tx_data buffer
+    for ( int row = 0; row < 11; row++ ) {
+        int cur_row = ( start_row + row ) * word_width;
+        for ( int word = 0; word < 5; word++ ) {
+            spi_tx_data [ cur_row + start_word + word ] = bitmap_fac_reset [ ( row * 5 ) + word ];
+            a_core_pixel_buffer [ cur_row + start_word + word ] = bitmap_fac_reset [ ( row * 5 ) + word ];
         }
     }
     // Send pixels to display

@@ -45,7 +45,11 @@ int main ( void )
     copyResourceTable ( );
 
     shared_domain_boot_state_model = ( zdj_domain_boot_state_t * ) ZDJ_SHARED_DOMAIN_BOOT_STATE_ADDR;
-    memset( shared_domain_boot_state_model, 0, sizeof( zdj_domain_boot_state_t ) );
+
+    // boot_state->fac_reset is set by u-boot if user commands a factory reset.
+    // We need to display the factory reset screen in that case.
+    PRINTF( "factory_reset command: %d\n\r", shared_domain_boot_state_model->fac_reset );
+    // memset( shared_domain_boot_state_model, 0, sizeof( zdj_domain_boot_state_t ) );
     shared_domain_boot_state_model->m_avail = 1;
     shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_POWER_ON_MASK;
 
@@ -60,7 +64,11 @@ int main ( void )
     shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_HMI_AVAIL_MASK;
 
     init_display ( );
-    draw_boot_screen ( );
+    if( shared_domain_boot_state_model->fac_reset ) {
+        draw_fac_reset_screen ( );
+    } else {
+        draw_boot_screen ( );
+    }
     shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_DISPLAY_AVAIL_MASK;
 
     // Set M-Core's boot state
