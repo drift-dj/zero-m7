@@ -65,6 +65,7 @@ int main ( void )
 
     init_display ( );
     if( shared_domain_boot_state_model->fac_reset ) {
+        draw_boot_screen ( );
         draw_fac_reset_screen ( );
     } else {
         draw_boot_screen ( );

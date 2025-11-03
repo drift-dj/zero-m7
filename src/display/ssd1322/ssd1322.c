@@ -102,7 +102,7 @@ void reset_display ( void )
 
     send_display_command ( SSD1322_DISPLAYON ); // 0xAF
 
-    SDK_DelayAtLeastUs ( 300000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
+    SDK_DelayAtLeastUs ( 500000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
 }
 
 void _clear_display ( void )
