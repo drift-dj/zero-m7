@@ -8,6 +8,7 @@
 #include "fsl_gpio.h"
 #include "fsl_iomuxc.h"
 
+#include "display_font.h"
 #include "display_type.h"
 #include "ssd1322.h"
 
@@ -101,6 +102,8 @@ static uint32_t bitmap_fac_reset[ 5*11 ] = {
 // clang-format on
 
 #define ECSPI_TRANSFER_BAUDRATE 30000000U
+
+// #define ECSPI_TRANSFER_BAUDRATE 20000000U
 #define ECSPI_CLK_FREQ                                                                                 \
     ( CLOCK_GetPllFreq ( kCLOCK_SystemPll1Ctrl ) / ( CLOCK_GetRootPreDivider ( kCLOCK_RootEcspi2 ) ) / \
       ( CLOCK_GetRootPostDivider ( kCLOCK_RootEcspi2 ) ) )
@@ -203,7 +206,7 @@ void _clear_spi_data ( void )
     for ( int i = 0; i < SSD1322_PIXELCOUNT / 4; i++ ) { a_core_pixel_buffer [ i ] = 0; }
 }
 
-void draw_boot_screen ( void )
+void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld )
 {
     _clear_spi_data( );
 
@@ -218,6 +221,17 @@ void draw_boot_screen ( void )
             a_core_pixel_buffer [ cur_row + start_word + word ] = bitmap_logo [ ( row * 6 ) + word ];
         }
     }
+    
+    int v_x = 0;
+    // Copy build number from u-boot
+    v_x += draw_num( v_maj, v_x, 59 );
+    v_x += render_period( v_x, 59 );
+    v_x += draw_num( v_min, v_x, 59 );
+    v_x += render_period( v_x, 59 );
+    v_x += draw_num( v_hfx, v_x, 59 );
+    v_x += render_r( v_x, 59 );
+    v_x += draw_num( v_bld, v_x, 59 );
+
     // Send pixels to display
     send_display_pixel_buf ( );
 }
@@ -313,6 +327,91 @@ void draw_fac_reset_screen ( void )
     }
     // Send pixels to display
     send_display_pixel_buf ( );
+}
+
+int draw_num( int num, int x, int y ) {
+    int32_t * bitmap;
+    int ones = num % 10;
+    int tens = num % 100 / 10;
+    int hundreds = num % 1000 / 100;
+    int thousands = num % 10000 / 1000;
+    
+    int r_x = x;
+    int w = 0;
+
+    // thousands
+    if( thousands ) { render_num( thousands, r_x, y ); r_x += 4; w += 4; }
+    // hundreds
+    if( hundreds ) { render_num( hundreds, r_x, y ); r_x += 4; w += 4; }
+    // tens
+    if( tens ) { render_num( tens, r_x, y ); r_x += 4; w += 4; }
+    // ones
+    render_num( ones, r_x, y ); 
+    r_x += 4; 
+    w += 4;
+
+    // Return the width in pixels of the number we just drew
+    return w;
+}
+
+void render_num( int num, int x, int y ) {
+    PRINTF( "render_num: %d %d/%d\n\r", num, x, y );
+    uint32_t * bitmap;
+    switch ( num ) {
+        case 0: bitmap = bitmap_0; break;
+        case 1: bitmap = bitmap_1; break;
+        case 2: bitmap = bitmap_2; break;
+        case 3: bitmap = bitmap_3; break;
+        case 4: bitmap = bitmap_4; break;
+        case 5: bitmap = bitmap_5; break;
+        case 6: bitmap = bitmap_6; break;
+        case 7: bitmap = bitmap_7; break;
+        case 8: bitmap = bitmap_8; break;
+        case 9: bitmap = bitmap_9; break;
+        default: break;
+    }
+    
+    int word_width = 32;
+    int start_row  = y;
+    int start_word = x / 4;
+
+    // Copy boot bitmap to spi_tx_data buffer
+    for ( int row = 0; row < font_h; row++ ) {
+        int cur_row = ( start_row + row ) * word_width;
+        spi_tx_data [ cur_row + start_word ] = bitmap [ row ];
+        a_core_pixel_buffer [ cur_row + start_word ] = bitmap [ row ];
+    }
+
+}
+
+int render_period( int x, int y ) {
+    int word_width = 32;
+    int start_row  = y;
+    int start_word = x / 4;
+
+    // Copy boot bitmap to spi_tx_data buffer
+    for ( int row = 0; row < font_h; row++ ) {
+        int cur_row = ( start_row + row ) * word_width;
+        spi_tx_data [ cur_row + start_word ] = bitmap_period [ row ];
+        a_core_pixel_buffer [ cur_row + start_word ] = bitmap_period [ row ];
+    }
+
+    return 4;
+}
+
+int render_r( int x, int y ) {
+    int word_width = 32;
+    int start_row  = y;
+    int start_word = x / 4;
+
+    // Copy boot bitmap to spi_tx_data buffer
+    for ( int row = 0; row < font_h; row++ ) {
+        int cur_row = ( start_row + row ) * word_width;
+        spi_tx_data [ cur_row + start_word ] = bitmap_r [ row ];
+        a_core_pixel_buffer [ cur_row + start_word ] = bitmap_r [ row ];
+    }
+
+    return 4;
 }
 
 void update_display ( void )

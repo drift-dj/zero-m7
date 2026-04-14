@@ -92,7 +92,7 @@ static void adc_sai_cb( I2S_Type *base, sai_handle_t *handle, status_t status, v
     // PRINTF( "sai cb: %d\n\r", status );
 
     if( status == kStatus_SAI_RxError ) { 
-        // PRINTF( "a_err\n\r" );
+        PRINTF( "a_err\n\r" );
         shared_audio_state->adc_error_count++;
         return;
     }

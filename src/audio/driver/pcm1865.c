@@ -35,7 +35,7 @@ void pcm1865_reset( void ) {
     i2c_pcm1862_write( ADC_ADDR, PCM186X_ADC2_INPUT_SEL_R, 0x02 );
 
     // Disable HPF
-    i2c_pcm1862_write( ADC_ADDR, PCM186X_FILTER_MUTE_CTRL, 0x0 );
+    // i2c_pcm1862_write( ADC_ADDR, PCM186X_FILTER_MUTE_CTRL, 0x0 );
 
     // Set Gain
     

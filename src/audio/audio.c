@@ -38,6 +38,7 @@ void start_audio ( void ) {
     shared_audio_state->running = true;
     shared_audio_state->dac_needs_samples = false;
     shared_audio_state->adc_has_samples = false;
+    shared_audio_state->audio_watchdog = 0;
     start_adc( );
     start_dac( );
 }

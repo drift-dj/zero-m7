@@ -77,16 +77,16 @@ typedef struct {
     uint8_t adc_cfg_gain_2; // PGA value for adc 0
     uint8_t adc_cfg_gain_3; // PGA value for adc 0
     uint8_t adc_cfg_standby; // Power down ADC
+    uint16_t audio_watchdog; // Sentinel for shutting off audio output in event of a front-end crash
 } zdj_shared_audio_state_t;
 
 typedef struct {
-    int32_t fac_reset;
-    int32_t m_avail;
-    int32_t m_flags;
+    uint8_t fac_reset;
+    uint8_t build_major;
+    uint8_t build_minor;
+    uint8_t build_hotfix;
+    uint8_t build_build;
     int32_t a_avail;
-    int32_t a_flags;
-    int32_t update_display_req;
-    int32_t flush_hmi_req;
 } zdj_domain_boot_state_t;
 
 typedef struct {
@@ -96,6 +96,7 @@ typedef struct {
     int32_t deactivate_audio_req;
     int32_t update_audio_cfg_req;
     int32_t update_audio_cycle_ready_msg;
+    int32_t display_cfg_req;
     char msg_buf[ 256 ];
 } zdj_shared_msg_buffer_t;
 

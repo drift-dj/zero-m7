@@ -15,12 +15,16 @@ extern uint32_t *a_core_pixel_buffer;
 void init_display ( void );
 void update_display ( void );
 
-void draw_boot_screen ( void );
+void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld );
 void draw_error_screen ( void );
 void draw_drive_screen ( void );
 void draw_term_screen ( void );
 void draw_dev_screen ( void );
 void draw_fac_reset_screen ( void );
+int draw_num( int num, int x, int y );
+void render_num( int num, int x, int y );
+int render_period( int x, int y );
+int render_r( int x, int y );
 
 void send_display_command ( uint8_t cmd );
 void send_display_byte ( uint8_t data );

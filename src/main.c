@@ -33,6 +33,9 @@ zdj_shared_audio_state_t * shared_audio_state;
 zdj_domain_boot_state_t * shared_domain_boot_state_model;
 zdj_shared_msg_buffer_t * shared_msg_buffer;
 
+int prev_miss_count;
+bool miss_needs_mute;
+
 int main ( void )
 {
     init_memory( );
@@ -50,27 +53,46 @@ int main ( void )
     // We need to display the factory reset screen in that case.
     PRINTF( "factory_reset command: %d\n\r", shared_domain_boot_state_model->fac_reset );
     // memset( shared_domain_boot_state_model, 0, sizeof( zdj_domain_boot_state_t ) );
-    shared_domain_boot_state_model->m_avail = 1;
-    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_POWER_ON_MASK;
+    // shared_domain_boot_state_model->m_avail = 1;
+    // shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_POWER_ON_MASK;
 
     // Bring up subsystems
     init_i2c( );
-    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_I2C_AVAIL_MASK;
+    // shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_I2C_AVAIL_MASK;
     
     init_audio ( );
-    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_AUDIO_AVAIL_MASK;
+    // shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_AUDIO_AVAIL_MASK;
 
     init_hmi ( );
-    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_HMI_AVAIL_MASK;
+    // shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_HMI_AVAIL_MASK;
 
     init_display ( );
     if( shared_domain_boot_state_model->fac_reset ) {
-        draw_boot_screen ( );
+        SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
+        draw_boot_screen ( 0, 0, 0, 0 );
+        SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
         draw_fac_reset_screen ( );
+        SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
+        draw_fac_reset_screen ( );
+        SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
     } else {
-        draw_boot_screen ( );
+        draw_boot_screen ( 
+            shared_domain_boot_state_model->build_major,
+            shared_domain_boot_state_model->build_minor,
+            shared_domain_boot_state_model->build_hotfix,
+            shared_domain_boot_state_model->build_build  
+        );
+
+        // Show bootloader.bin version - set by u-boot script
+        PRINTF( "bootloader v: %d.%d.%d.r%d\n\r", 
+            shared_domain_boot_state_model->build_major,
+            shared_domain_boot_state_model->build_minor,
+            shared_domain_boot_state_model->build_hotfix,
+            shared_domain_boot_state_model->build_build 
+        );
     }
-    shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_DISPLAY_AVAIL_MASK;
+
+    // shared_domain_boot_state_model->m_flags |= ZDJ_DOMAIN_BOOT_M_DISPLAY_AVAIL_MASK;
 
     // Set M-Core's boot state
 
@@ -102,6 +124,8 @@ int main ( void )
     // Assume Linux on A-Core is high-functioning - go operational.
     PRINTF ( "Zero M7 Core going active\n\r" );
 
+    prev_miss_count = 0;
+    miss_needs_mute = false;
     ////////////////////////////
     // Enter operational mode //
     ////////////////////////////
@@ -119,18 +143,38 @@ int main ( void )
             shared_audio_state->dac_needs_samples = false;
             shared_audio_state->adc_has_samples = false;
 
+            // // Check for any misses
+            // if( shared_audio_state->miss_count > prev_miss_count ) {
+            //     // prev_miss_count = shared_audio_state->miss_count;
+            //     miss_needs_mute = true;
+            // } else {
+            //     miss_needs_mute = false;
+            // }
+
             // Update cycle count info for A53 cores
             shared_audio_state->cycle_count++;
             shared_audio_state->miss_count++;
-            
+            shared_audio_state->audio_watchdog++;
+
             // Copy ADC samples to shared audio state
             volatile int32_t * adc_buffer = (shared_audio_state->adc_back_buf == 0) ? adc_buf_0 : adc_buf_1;
             memcpy( ZDJ_SHARED_ADC_BUF, (volatile int32_t *)adc_buffer, shared_audio_state->buffer_len * 8 * sizeof(int32_t) );
 
             // // Copy DAC samples from shared audio state
             int32_t * dac_buffer = (shared_audio_state->dac_back_buf == 0) ? dac_buf_0 : dac_buf_1;
-            memcpy( dac_buffer, ZDJ_SHARED_DAC_BUF, shared_audio_state->buffer_len * 4 * sizeof(int32_t) );
-
+            if( shared_audio_state->audio_watchdog > 5 ) {
+                // PRINTF( "m: %d %d\n\r", shared_audio_state->miss_count, prev_miss_count );
+                // PRINTF( "MUTING BASED ON WATCHDOG MISS\n\r" );
+            //     prev_miss_count = shared_audio_state->miss_count;
+            //     miss_needs_mute = false;
+                memset( dac_buf_0, 0, shared_audio_state->buffer_len * 4 * sizeof(int32_t) );
+                memset( dac_buf_1, 0, shared_audio_state->buffer_len * 4 * sizeof(int32_t) );
+            } else {
+                memcpy( dac_buffer, ZDJ_SHARED_DAC_BUF, shared_audio_state->buffer_len * 4 * sizeof(int32_t) );
+            }
+            
+            // print_shared_audio_state_debug( );
+            
             // // Tell the A core that there's an update
             shared_audio_state->cycle_ready = true;
         }
@@ -172,6 +216,12 @@ int main ( void )
         if ( shared_msg_buffer->update_display_req ) {
             shared_msg_buffer->update_display_req = false;
             update_display ( );
+        }
+
+        // Handle an update to ssd1322's config
+        if( shared_msg_buffer->display_cfg_req ) { 
+            shared_msg_buffer->display_cfg_req = false;
+            // Send cfg buf to screen
         }
 
         // Sample the next pot from the max11601

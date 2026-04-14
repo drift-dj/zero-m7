@@ -72,8 +72,8 @@ void reset_display ( void )
     send_display_command ( SSD1322_SETCONTRASTCURRENT ); // 0xC1
     send_display_byte ( 0xFF );                          // 0xFF - default is 0x7f
 
-    // send_display_command(SSD1322_MASTERCURRENTCONTROL);// 0xC7
-    // send_display_byte(0x0F);// default is 0x0F
+    send_display_command(SSD1322_MASTERCURRENTCONTROL);// 0xC7
+    send_display_byte(0x0A);// default is 0x0F
 
     // Set grayscale
     // send_display_command(SSD1322_SELECTDEFAULTGRAYSCALE); // 0xB9
