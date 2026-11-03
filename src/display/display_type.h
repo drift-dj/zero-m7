@@ -15,7 +15,7 @@ extern uint32_t *a_core_pixel_buffer;
 void init_display ( void );
 void update_display ( void );
 
-void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld );
+void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld, int v_bl_mj, int v_bl_mn );
 void draw_error_screen ( void );
 void draw_drive_screen ( void );
 void draw_term_screen ( void );
