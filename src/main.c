@@ -69,7 +69,7 @@ int main ( void )
     init_display ( );
     if( shared_domain_boot_state_model->fac_reset ) {
         SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
-        draw_boot_screen ( 0, 0, 0, 0 );
+        draw_boot_screen ( 0, 0, 0, 0, 0, 0 );
         SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
         draw_fac_reset_screen ( );
         SDK_DelayAtLeastUs ( 200000, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY );
@@ -80,7 +80,9 @@ int main ( void )
             shared_domain_boot_state_model->build_major,
             shared_domain_boot_state_model->build_minor,
             shared_domain_boot_state_model->build_hotfix,
-            shared_domain_boot_state_model->build_build  
+            shared_domain_boot_state_model->build_build,
+            shared_domain_boot_state_model->bootloader_major,
+            shared_domain_boot_state_model->bootloader_minor
         );
 
         // Show bootloader.bin version - set by u-boot script

@@ -86,6 +86,8 @@ typedef struct {
     uint8_t build_minor;
     uint8_t build_hotfix;
     uint8_t build_build;
+    uint8_t bootloader_major;
+    uint8_t bootloader_minor;
     int32_t a_avail;
 } zdj_domain_boot_state_t;
 

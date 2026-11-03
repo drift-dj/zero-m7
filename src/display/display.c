@@ -206,7 +206,7 @@ void _clear_spi_data ( void )
     for ( int i = 0; i < SSD1322_PIXELCOUNT / 4; i++ ) { a_core_pixel_buffer [ i ] = 0; }
 }
 
-void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld )
+void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld, int v_bl_mj, int v_bl_mn )
 {
     _clear_spi_data( );
 
@@ -223,6 +223,12 @@ void draw_boot_screen ( int v_maj, int v_min, int v_hfx, int v_bld )
     }
     
     int v_x = 0;
+    // Copy bootloader v from u-boot
+    v_x += draw_num( v_bl_mj, v_x, 53 );
+    v_x += render_period( v_x, 53 );
+    v_x += draw_num( v_bl_mn, v_x, 53 );
+
+    v_x = 0;
     // Copy build number from u-boot
     v_x += draw_num( v_maj, v_x, 59 );
     v_x += render_period( v_x, 59 );
